@@ -10,12 +10,16 @@ Read `src/Cofoundry.Web.Admin.Blazor/README.md` first: it has the status, what i
 - **Coexistence:** the Blazor admin is a clean replacement but is routed under **`/admin-next`** so both admins
   can be installed side-by-side during the migration. The AngularJS admin stays at `/admin`. Do not modify
   `Cofoundry.Web.Admin` except to read it.
+- **Sandbox:** all the work happens in `samples/src/Dev/Dev.Sandbox.Blazor`, a copy of Dev.Sandbox (code keeps the
+  `Dev.Sandbox` namespace). **Do not modify `samples/src/Dev/Dev.Sandbox`** or the root `.gitignore`: they match
+  upstream, so a pull request needs no sample changes. The Blazor sandbox ignores its own
+  `appsettings.Development.json` through a `.gitignore` in its folder.
 - **Auth:** sign-in/out is ported (`Components/Auth`, `/admin-next/auth/login|logout`). These pages are static
   SSR (`[ExcludeFromInteractiveRouting]`) because they set the auth cookie; `App.razor` picks the render mode
   per page. Forgot/reset/change password are ported too (same folder, static SSR, `AuthPageBase`).
   `AdminBlazorMailTemplateBuilder` points the admin emails' reset and sign-in links at the Blazor admin, for mail
   sent from either admin, only when `Cofoundry:AdminBlazor:UseForEmailLinks` is on (off by default; the domain
-  otherwise builds them from `AdminSettings.DirectoryName`). Dev.Sandbox turns it on.
+  otherwise builds them from `AdminSettings.DirectoryName`). Dev.Sandbox.Blazor turns it on.
 - **Prefix:** `/admin-next` is the default of `Cofoundry:AdminBlazor:DirectoryName` (`AdminBlazorSettings`).
   My Account (`Components/Account`) and first-run setup (`Components/Setup`, `/admin-next/setup`) are static SSR
   too: changing your own email or password updates your security stamp and the domain re-issues the cookie.
@@ -178,7 +182,7 @@ Agreed direction:
   `Cofoundry.Plugins.YouTube.Admin.Blazor` (the `[YouTube]` field and picker) and
   `Cofoundry.Plugins.Vimeo.Admin.Blazor` (the `[Vimeo]` field and picker), and the visual editor
   (`Infrastructure/VisualEditor`, `Components/VisualEditor`, `wwwroot/js/visual-editor*.js`; see below).
-- **Builds and runs.** Smoke-tested in `samples/src/Dev/Dev.Sandbox` with the `run-blazor-admin` skill (`smoke`
+- **Builds and runs.** Smoke-tested in `samples/src/Dev/Dev.Sandbox.Blazor` with the `run-blazor-admin` skill (`smoke`
   for Pages, `assets-step.js` for Images/Documents, `settings-step.js` for Site Settings, `image-picker-step.js` for the picker, `roles-users-step.js` for Roles
   and Users, `access-rules-step.js` for Directories and access rules, `page-templates-step.js` for Page Templates, `custom-entities-step.js`, `custom-entity-pickers-step.js`, `nested-data-models-step.js` and `field-types-step.js` (run with `BROWSER_TZ`, uses the dev-only Field Tests entity `SIMFLD`) for Custom Entities, `plugins-step.js`
   for the Error Logging, YouTube and Vimeo plugins; `visual-editor-step.js` for the visual editor (creates and
@@ -191,7 +195,7 @@ Agreed direction:
   `upload-remove-step.js` (uses the dev-only `/admin-next/test/upload-fields` page) for optional upload fields; `mobile-step.js` for small screens;
   `admin-api-step.js` for `Cofoundry.Web.Admin.Api` (compares its GETs with the original's, writes through it);
   `smoke` also deletes the page it duplicates). The steps that open a page's details need at least one page.
-- **Dev.Sandbox has a "Member" user area** (`Cofoundry/UserAreas/MemberUserArea.cs`, code `MEM`) so access rules
+- **Dev.Sandbox.Blazor has a "Member" user area** (`Cofoundry/UserAreas/MemberUserArea.cs`, code `MEM`) so access rules
   and a non-admin users list can be exercised. Access Control is hidden on sites with only the admin area.
 - **Server-side validation:** fields join their `AdminForm` (`AdminFormFields`, from `FormFieldBase`), and
   `FormStatus` files each command error under the field showing its property, as the AngularJS
@@ -202,11 +206,11 @@ Agreed direction:
   text back as the input's value: a late render overwrites keystrokes typed since. It only renders a value to clear.
 - **Extension points:** `IAdminBlazorModuleRegistration` adds module pages from other assemblies (router and
   endpoints pick up their assembly; the nav links to them). The sandbox's Products module
-  (`Dev.Sandbox/Cofoundry/Admin/Blazor`) is the example, tested by `extension-module-step.js`. A plugin package
+  (`Dev.Sandbox.Blazor/Cofoundry/Admin/Blazor`) is the example, tested by `extension-module-step.js`. A plugin package
   that can be installed without its AngularJS one describes its module in `AdminBlazorModule.Module`, which is
   only used when no other registration has that code (Cofoundry doesn't merge duplicate module codes).
 - **Plugins:** Blazor admin parts are separate `*.Admin.Blazor` projects next to the AngularJS ones (both in the
-  solution's plugin folders). Dev.Sandbox references both versions of Error Logging, YouTube and Vimeo, and has a
+  solution's plugin folders). Dev.Sandbox.Blazor references both versions of Error Logging, YouTube and Vimeo, and has a
   `test/error` route that throws so there is an error to log. The plugin installs its own table
   (`CofoundryPlugin.Error`) on startup.
 - **Without the AngularJS admin:** the sandbox's `-p:BlazorAdminOnly=true` build leaves out `Cofoundry.Web.Admin`
@@ -218,13 +222,13 @@ Agreed direction:
   Before setup, the site's pages redirect to the Blazor setup page (`AdminBlazorSetupPageActionFactory`,
   registered just below the AngularJS admin's, so that one still wins while it's installed).
 - **Visual editor:** the site's pages get the Blazor editor when `Cofoundry:AdminBlazor:UseVisualEditor` is on
-  (Dev.Sandbox sets it) or `Cofoundry.Web.Admin` isn't installed. `VisualEditorInstallation` then swaps the
+  (Dev.Sandbox.Blazor sets it) or `Cofoundry.Web.Admin` isn't installed. `VisualEditorInstallation` then swaps the
   AngularJS `VisualEditorContentFilter` (matched by type name) for ours, which injects `visual-editor.css/js`, the
   page data as json (`#cofoundry-sv__data`, not `Cofoundry.PageResponseData`) and the toolbar
   (`VisualEditorToolbar`, rendered with `HtmlRenderer`), as UTF-8 without a BOM. The page script posts actions to
   an iframe showing the Blazor page `/admin-next/visual-editor/frame`, whose dialogs run the block/publish
   commands and then reload the page. `AdminBlazorVisualEditorStateService` replaces the AngularJS
-  `?mode=`/`?version=` parsing. Its icons are Font Awesome 4: `VisualEditorFontAwesome` (opt-in, on in Dev.Sandbox)
+  `?mode=`/`?version=` parsing. Its icons are Font Awesome 4: `VisualEditorFontAwesome` (opt-in, on in Dev.Sandbox.Blazor)
   links the admin's copy (`css/font-awesome.css`) or `VisualEditorFontAwesomeUrl` for sites without their own.
 - **Next:** the remaining known gaps in the README. Every plugin with an AngularJS admin part now has a Blazor
   package.

@@ -1,12 +1,12 @@
 ---
 name: run-blazor-admin
-description: Run, start, smoke-test or screenshot the Blazor admin (/admin-next) in the Dev.Sandbox site, and drive it in headless Chrome. Use to verify a change to Cofoundry.Web.Admin.Blazor actually works in the browser (sign in, forgot/reset/change password; pages list, create, edit, publish, change URL, duplicate; image/document upload, edit, filter, delete; site settings; image picker; roles and permissions; users create, deactivate, reset password, delete; directories; page and directory access rules; page templates; custom entities, dynamic data-model fields, custom entity pickers, versions and ordering, nested data models; every data-model field type: dates and times in the browser's time zone, option lists, image/document/page/directory pickers, the html editor; module pages from other assemblies; the Error Logging, YouTube and Vimeo plugins).
+description: Run, start, smoke-test or screenshot the Blazor admin (/admin-next) in the Dev.Sandbox.Blazor site, and drive it in headless Chrome. Use to verify a change to Cofoundry.Web.Admin.Blazor actually works in the browser (sign in, forgot/reset/change password; pages list, create, edit, publish, change URL, duplicate; image/document upload, edit, filter, delete; site settings; image picker; roles and permissions; users create, deactivate, reset password, delete; directories; page and directory access rules; page templates; custom entities, dynamic data-model fields, custom entity pickers, versions and ordering, nested data models; every data-model field type: dates and times in the browser's time zone, option lists, image/document/page/directory pickers, the html editor; module pages from other assemblies; the Error Logging, YouTube and Vimeo plugins).
 ---
 
 # Run the Blazor admin
 
 The Blazor admin (`src/Cofoundry.Web.Admin.Blazor`) is a class library, so it runs inside the
-`samples/src/Dev/Dev.Sandbox` site at `http://localhost:5006/admin-next`. You drive it with
+`samples/src/Dev/Dev.Sandbox.Blazor` site at `http://localhost:5006/admin-next`. You drive it with
 `driver.js`, which runs Playwright against the installed Google Chrome in headless mode. All paths
 here are relative to the repo root. Verified on Windows 11 with Git Bash, .NET SDK 10.0.402,
 Node 14.18 and a local SQL Server.
@@ -14,7 +14,7 @@ Node 14.18 and a local SQL Server.
 ## Prerequisites
 
 - **SQL Server** that the sandbox can reach. The connection string is `Cofoundry:Database:ConnectionString`
-  in `samples/src/Dev/Dev.Sandbox/appsettings.json`. In Development the site also loads a git-ignored
+  in `samples/src/Dev/Dev.Sandbox.Blazor/appsettings.json`. In Development the site also loads a git-ignored
   `appsettings.local.json`, which is the better place for machine-specific overrides.
 - **An existing admin user** in that database. Ask the user for the email and password. Don't commit them.
 - **Google Chrome** installed (the driver uses `channel: 'chrome'` and doesn't download a browser).
@@ -27,7 +27,7 @@ PW_DIR="$TEMP/blazor-admin-pw"; npm i --prefix "$PW_DIR" playwright-core@1.32.3
 ## Launch the site (background)
 
 ```bash
-cd samples/src/Dev/Dev.Sandbox && ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://localhost:5006 > "$TEMP/sandbox.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://localhost:5006 > "$TEMP/sandbox.log" 2>&1
 ```
 
 Run that with `run_in_background`. It builds first, which takes about 30-60s. Then wait for the ready line:
@@ -146,7 +146,7 @@ node .claude/skills/run-blazor-admin/driver.js run path/to/step.js              
 - **`auth-step.js`** creates a Cofoundry admin user, then in a signed-out context signs in with the emailed
   temporary password (sent to change password), changes it (validation and a wrong current password first),
   requests a reset from forgot password, opens the emailed link (and a bad token), resets the password and
-  signs in with it. It reads the emails from `samples/src/Dev/Dev.Sandbox/App_Data/Emails`, so run it from the
+  signs in with it. It reads the emails from `samples/src/Dev/Dev.Sandbox.Blazor/App_Data/Emails`, so run it from the
   repo root, and checks their links point at `/admin-next`. It deletes the user (a soft-deleted row remains).
   It also checks `/admin-next/setup` redirects to the dashboard (the sandbox is already set up, so the setup
   form can't be run). `mail.js` has the email reader it shares with `account-step.js`.
@@ -199,7 +199,7 @@ node .claude/skills/run-blazor-admin/driver.js run path/to/step.js              
   details page. It deletes everything it created. About 5 minutes. The frame is
   `page.frameLocator('#cofoundry-src__iFrame')`, and TinyMCE is a frame inside it.
 - **`extension-module-step.js`** covers the module extension point through the sandbox's Products module, a
-  Blazor page in Dev.Sandbox (`Cofoundry/Admin/Blazor`): the nav link, direct load (endpoints) and in-app
+  Blazor page in Dev.Sandbox.Blazor (`Cofoundry/Admin/Blazor`): the nav link, direct load (endpoints) and in-app
   navigation (router), the signed-out redirect, validation, its custom selector field, save and cancel. The
   product lives in memory, so restarting the sandbox resets it. It creates nothing in the database.
 - **`run`** loads a module of the form `module.exports = async (page, c) => { ... }`. `page` is a
@@ -219,10 +219,10 @@ the test, then drop the database. Setup only runs once per database, so each run
 ```bash
 sqlcmd -S <server> -E -C -Q "CREATE DATABASE CofoundryBlazorSetupTest"
 # run_in_background:
-cd samples/src/Dev/Dev.Sandbox && ASPNETCORE_ENVIRONMENT=Development Cofoundry__Database__ConnectionString="Server=<server>;Database=CofoundryBlazorSetupTest;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True;" dotnet run --no-launch-profile --urls http://localhost:5007 > "$TEMP/sandbox-setup.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && ASPNETCORE_ENVIRONMENT=Development Cofoundry__Database__ConnectionString="Server=<server>;Database=CofoundryBlazorSetupTest;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True;" dotnet run --no-launch-profile --urls http://localhost:5007 > "$TEMP/sandbox-setup.log" 2>&1
 # once "Now listening" is in the log:
 NODE_PATH="$TEMP/blazor-admin-pw/node_modules" node .claude/skills/run-blazor-admin/setup-test.js http://localhost:5007
-# stop Dev.Sandbox, then:
+# stop Dev.Sandbox.Blazor, then:
 sqlcmd -S <server> -E -C -Q "DROP DATABASE CofoundryBlazorSetupTest"
 ```
 
@@ -241,7 +241,7 @@ The steps above assume `/admin-next`. `directory-name-test.js` checks the admin 
 
 ```bash
 # run_in_background:
-cd samples/src/Dev/Dev.Sandbox && ASPNETCORE_ENVIRONMENT=Development Cofoundry__AdminBlazor__DirectoryName=cms dotnet run --no-build --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-cms.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && ASPNETCORE_ENVIRONMENT=Development Cofoundry__AdminBlazor__DirectoryName=cms dotnet run --no-build --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-cms.log" 2>&1
 # once "Now listening" is in the log:
 NODE_PATH="$TEMP/blazor-admin-pw/node_modules" node .claude/skills/run-blazor-admin/directory-name-test.js http://localhost:5008 cms
 ```
@@ -250,20 +250,20 @@ It checks the signed-out redirect to `/cms/auth/login` (with styles applied), si
 points at `/admin-next`, in-app navigation and back, a dialog, direct loads of the root and a static SSR page,
 the session check, that `/admin-next` no longer serves the admin, and sign out. It opens the first page's
 details, so it needs at least one page (the "nav links" and "dialog" steps fail on an empty pages list). Stop that sandbox only, e.g. in
-PowerShell: `Get-CimInstance Win32_Process -Filter "Name='Dev.Sandbox.exe'" | ? CommandLine -match 5008 | % { Stop-Process -Id $_.ProcessId }`.
+PowerShell: `Get-CimInstance Win32_Process -Filter "Name='Dev.Sandbox.Blazor.exe'" | ? CommandLine -match 5008 | % { Stop-Process -Id $_.ProcessId }`.
 
 ## Blazor admin only (no AngularJS admin)
 
-`dotnet build -p:BlazorAdminOnly=true` builds Dev.Sandbox without `Cofoundry.Web.Admin`, the plugins' AngularJS
+`dotnet build -p:BlazorAdminOnly=true` builds Dev.Sandbox.Blazor without `Cofoundry.Web.Admin`, the plugins' AngularJS
 packages and the sandbox's AngularJS Products module (`Cofoundry/Admin/Modules`), into `bin/BlazorAdminOnly` and
 `obj/BlazorAdminOnly`, so it runs beside the normal build on the same database. Check the output has no
 `Cofoundry.Web.Admin.dll`. The two builds share `obj/project.assets.json`, so build them one after the other (each
 restores itself), and stop the sandboxes first as usual.
 
 ```bash
-cd samples/src/Dev/Dev.Sandbox && dotnet build -p:BlazorAdminOnly=true
+cd samples/src/Dev/Dev.Sandbox.Blazor && dotnet build -p:BlazorAdminOnly=true
 # run_in_background; the admin stays at /admin-next, so every step runs unchanged:
-cd samples/src/Dev/Dev.Sandbox && ASPNETCORE_ENVIRONMENT=Development dotnet run --no-build -p:BlazorAdminOnly=true --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-blazoronly.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && ASPNETCORE_ENVIRONMENT=Development dotnet run --no-build -p:BlazorAdminOnly=true --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-blazoronly.log" 2>&1
 # then any step, with BASE_URL (and an OUT_DIR, so the sign-in cookie and screenshots don't mix):
 BASE_URL=http://localhost:5008 OUT_DIR="$TEMP/blazor-admin-run-only" node .claude/skills/run-blazor-admin/driver.js run .claude/skills/run-blazor-admin/account-step.js
 ```
@@ -277,7 +277,7 @@ the API path:
 
 ```bash
 # run_in_background:
-cd samples/src/Dev/Dev.Sandbox && ASPNETCORE_ENVIRONMENT=Development Cofoundry__AdminBlazor__DirectoryName=admin Cofoundry__AdminApi__BaseUrl=admin/api Cofoundry__Admin__DirectoryName=admin dotnet run --no-build -p:BlazorAdminOnly=true --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-blazoronly.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && ASPNETCORE_ENVIRONMENT=Development Cofoundry__AdminBlazor__DirectoryName=admin Cofoundry__AdminApi__BaseUrl=admin/api Cofoundry__Admin__DirectoryName=admin dotnet run --no-build -p:BlazorAdminOnly=true --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox-blazoronly.log" 2>&1
 OUT_DIR="$TEMP/blazor-admin-run-only" node .claude/skills/run-blazor-admin/directory-name-test.js http://localhost:5008 admin admin/api
 # mobile-step.js also runs there: ADMIN_ROOT moves the driver's sign-in and the step's urls (other steps assume
 # /admin-next). Use its own OUT_DIR, so the saved sign-in is for that prefix.
@@ -336,7 +336,7 @@ installed. To check, start a second sandbox with the colliding setting; it shoul
 serves the admin API at "admin/api"" in the log:
 
 ```bash
-cd samples/src/Dev/Dev.Sandbox && Cofoundry__AdminApi__BaseUrl=admin/api ASPNETCORE_ENVIRONMENT=Development timeout 90 dotnet run --no-build --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox2.log" 2>&1
+cd samples/src/Dev/Dev.Sandbox.Blazor && Cofoundry__AdminApi__BaseUrl=admin/api ASPNETCORE_ENVIRONMENT=Development timeout 90 dotnet run --no-build --no-launch-profile --urls http://localhost:5008 > "$TEMP/sandbox2.log" 2>&1
 grep "serves the admin API" "$TEMP/sandbox2.log"
 ```
 
@@ -352,7 +352,7 @@ the steps above.
 ## Stop
 
 ```powershell
-Get-Process Dev.Sandbox | Stop-Process -Confirm:$false
+Get-Process Dev.Sandbox.Blazor | Stop-Process -Confirm:$false
 ```
 
 ## Run (human path)

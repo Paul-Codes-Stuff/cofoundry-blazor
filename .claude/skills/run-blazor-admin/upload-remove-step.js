@@ -1,6 +1,6 @@
 // Optional upload fields have a "Remove" button once a file is chosen; required ones (every built-in form)
 // don't. Uses the sandbox's dev-only page at /admin-next/test/upload-fields
-// (Dev.Sandbox/Cofoundry/Admin/Blazor/Shared/UploadFieldsTestPage.razor), whose image field shows the first
+// (Dev.Sandbox.Blazor/Cofoundry/Admin/Blazor/Shared/UploadFieldsTestPage.razor), whose image field shows the first
 // image in the library as its saved file, so it needs one. Saves nothing.
 module.exports = async (page, c) => {
   const makePng = async (w, h, colour) => Buffer.from(await page.evaluate(([w, h, colour]) => {

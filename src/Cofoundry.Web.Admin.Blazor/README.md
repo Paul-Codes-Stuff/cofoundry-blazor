@@ -6,7 +6,7 @@ installed **alongside** the AngularJS admin while modules are migrated one at a 
 > **Status: first slice.** Builds cleanly. The Dashboard, Pages (list, filter, create, details/edit, publish,
 > unpublish, change URL, duplicate, access rules), Directories, Page Templates, Images, Documents, Site Settings, Roles, Users
 > and Custom Entities (phases 1 to 4: every data-model field type)
-> modules and the visual editor have been smoke-tested in `Dev.Sandbox`.
+> modules and the visual editor have been smoke-tested in `Dev.Sandbox.Blazor`.
 
 ## Installing side-by-side
 
@@ -121,7 +121,7 @@ dotnet new cofoundry-web -n ExampleApp
 
 `Program.cs` doesn't change. The Blazor packages aren't on NuGet yet. Either install them from a feed you've packed
 them to (see "Packaging"), at the version you packed, or reference the projects from a clone of this repository, as
-`samples/src/Dev/Dev.Sandbox` does with `-p:BlazorAdminOnly=true`. Project references build Cofoundry itself from
+`samples/src/Dev/Dev.Sandbox.Blazor` does with `-p:BlazorAdminOnly=true`. Project references build Cofoundry itself from
 the clone too, so in that case point the template's other Cofoundry references at the clone as well, rather than
 mixing in NuGet packages.
 
@@ -214,7 +214,7 @@ sideways. `Blazor/_mobile.scss`, imported last, changes the layout below 950px o
   `AdminBlazorMailTemplateBuilder` (an `IUserMailTemplateBuilder<CofoundryAdminUserArea>`, picked up by
   Cofoundry's scan) points the reset link at `/admin-next/auth/reset-password` and sign-in links at
   `/admin-next`. That applies to emails sent from either admin, so the AngularJS forgot password page then
-  also emails a Blazor link. Dev.Sandbox turns it on in `appsettings.json`. A site with its own builder
+  also emails a Blazor link. Dev.Sandbox.Blazor turns it on in `appsettings.json`. A site with its own builder
   for the admin user area replaces this one and keeps the AngularJS links
 * My Account (`Components/Account`, static SSR): your details (display name, email, audit data) and change
   password, at `/admin-next/account`. "Edit" links to `?edit=true` and the form posts back, then redirects
@@ -422,12 +422,12 @@ assembly scanning, so an extension only needs to be referenced by the site.
   component namespaces like `MySite.Cofoundry.Admin`, which hide the real `Cofoundry` namespaces. Use
   `@using global::Cofoundry...` in its `_Imports.razor` and set `@namespace` in each component.
 
-The sandbox's **Products** module is the worked example: `samples/src/Dev/Dev.Sandbox/Cofoundry/Admin/Blazor`.
+The sandbox's **Products** module is the worked example: `samples/src/Dev/Dev.Sandbox.Blazor/Cofoundry/Admin/Blazor`.
 
 ### Plugins
 
 The plugins' Blazor admin parts are separate packages next to their AngularJS ones (`*.Admin.Blazor` under
-`src/Cofoundry.Plugins`), so a site installs whichever admin it runs, or both during the migration. Dev.Sandbox
+`src/Cofoundry.Plugins`), so a site installs whichever admin it runs, or both during the migration. Dev.Sandbox.Blazor
 references both versions of each.
 
 The plugins' admin API endpoints have the same split: `Cofoundry.Plugins.ErrorLogging.Admin.Api` and

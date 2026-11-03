@@ -38,7 +38,7 @@ In the `Cofoundry:AdminApi` configuration section (`AdminApiSettings`):
 }
 ```
 
-The Blazor admin leaves `/{its directory}/api` alone, so the API can live under it: the Dev.Sandbox serves
+The Blazor admin leaves `/{its directory}/api` alone, so the API can live under it: the Dev.Sandbox.Blazor serves
 the Blazor admin at `/admin-next` and this API at `/admin-next/api`. Once `Cofoundry.Web.Admin` is removed,
 both can use the default `admin` directory.
 

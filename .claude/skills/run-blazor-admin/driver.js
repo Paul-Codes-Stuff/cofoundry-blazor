@@ -1,4 +1,4 @@
-// Headless-Chrome driver for the Blazor admin (/admin-next) running in Dev.Sandbox.
+// Headless-Chrome driver for the Blazor admin (/admin-next) running in Dev.Sandbox.Blazor.
 // CommonJS + playwright-core 1.32 on purpose: it has to run on Node 14.
 //
 //   node driver.js smoke              Pages module end-to-end (creates 2 pages per run)

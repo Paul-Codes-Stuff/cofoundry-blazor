@@ -1,0 +1,2 @@
+# Local settings (connection string, API keys); Dev.Sandbox ignores its copy from the root .gitignore.
+/appsettings.Development.json

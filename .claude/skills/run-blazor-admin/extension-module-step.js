@@ -1,5 +1,5 @@
 // The admin module extension point (IAdminBlazorModuleRegistration), through the sandbox's Products module:
-// a Blazor page that lives in Dev.Sandbox, not in the admin's assembly (Cofoundry/Admin/Blazor). Checks the
+// a Blazor page that lives in Dev.Sandbox.Blazor, not in the admin's assembly (Cofoundry/Admin/Blazor). Checks the
 // nav links to it, that it loads both directly (endpoint mapping) and by in-app navigation (router), that
 // signed-out requests are sent to sign in, and its form: validation, the custom selector field, save, cancel.
 // The product is kept in memory, so a restart resets it.

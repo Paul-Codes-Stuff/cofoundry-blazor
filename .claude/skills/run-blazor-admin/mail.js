@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const MAIL_DIR = path.resolve('samples/src/Dev/Dev.Sandbox/App_Data/Emails');
+const MAIL_DIR = path.resolve('samples/src/Dev/Dev.Sandbox.Blazor/App_Data/Emails');
 
 // The newest dropped email to `to` whose subject matches, as text.
 const readMail = async (to, subject, since) => {

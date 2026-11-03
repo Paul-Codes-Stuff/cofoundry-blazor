@@ -1,4 +1,4 @@
-// The Blazor visual editor on the site's pages (Cofoundry:AdminBlazor:UseVisualEditor, on in Dev.Sandbox).
+// The Blazor visual editor on the site's pages (Cofoundry:AdminBlazor:UseVisualEditor, on in Dev.Sandbox.Blazor).
 // Creates a General page, then in edit mode: toolbar, add/edit/move/delete blocks through the iframe's dialogs,
 // publish/unpublish and copy a version to draft. Then a blog post (a custom entity region): add, edit and delete
 // a block and publish the post, and the same in its "Edit template" mode. Deletes what it creates at the end.

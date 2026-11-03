@@ -1,7 +1,7 @@
 // Unexpected exceptions in a page show a message (AdminLayout's error boundary) instead of freezing the
 // page, and the rest of the admin keeps working; while a dialog's content renders they show in the dialog
 // (ModalDialog's). All are added to the Error Logging plugin's log (IAdminBlazorErrorHandler). Uses the sandbox's
-// dev-only page at /admin-next/test/error (Dev.Sandbox/Cofoundry/Admin/Blazor/Shared/ErrorBoundaryTestPage.razor).
+// dev-only page at /admin-next/test/error (Dev.Sandbox.Blazor/Cofoundry/Admin/Blazor/Shared/ErrorBoundaryTestPage.razor).
 // Each run logs four "Error boundary test" exceptions in the sandbox log and the error log; they are expected.
 module.exports = async (page, c) => {
   const stamp = 'eb-' + Date.now().toString(36);
