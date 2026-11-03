@@ -2,8 +2,10 @@
 // - Error Logging (Cofoundry.Plugins.ErrorLogging.Admin.Blazor): logs an error through the sandbox's test/error
 //   route, then checks the module is listed once in each admin's nav, and its list, filter and details pages.
 // - YouTube (Cofoundry.Plugins.YouTube.Admin.Blazor): the [YouTube] field on the dev-only Field Tests entity
-//   (SIMFLD): the picker dialog's id/url parsing, title and description, save, cancel and remove. The sandbox
-//   has no YouTube API key, so nothing is looked up on YouTube and only the id comes back from the check.
+//   (SIMFLD): the picker dialog's id/url parsing, title and description, save, cancel and remove. Without a
+//   YouTube API key (Plugins:YouTube:ApiKey in appsettings.Development.json) nothing is looked up and only the
+//   id comes back from the check; with one, the step also checks the title is looked up and an unknown id is
+//   reported as not found (needs internet access).
 // - Vimeo (Cofoundry.Plugins.Vimeo.Admin.Blazor): the [Vimeo] field on the same entity. This one really looks
 //   the video up with Vimeo's oEmbed api (no key needed), so the server needs internet access: it uses
 //   "The Mountain" (22439234) and expects video 1 to give Vimeo's 404 message.
@@ -116,10 +118,19 @@ module.exports = async (page, c) => {
     const text = await top().innerText();
     if (!/dQw4w9WgXcQ/.test(text) || /invalid/.test(text)) throw new Error(text);
     if (!(await top().locator('button:text-is("Change")').count())) throw new Error('id not accepted');
+    const looked = await top().getByLabel('Title:', { exact: true }).inputValue();
+    if (looked) {
+      if (!/never gonna give you up/i.test(looked)) throw new Error('looked up title ' + looked);
+      console.log('       API key set: title looked up');
+    } else console.log('       no API key: only the id is kept');
     const src = await top().locator('iframe').getAttribute('src');
     if (src !== 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ') throw new Error('preview ' + src);
     // A short url, through Change.
     await top().locator('button:text-is("Change")').click(); await page.waitForTimeout(300);
+    if (looked) {
+      await checkId('zzzzzzzzzzz'); await page.waitForTimeout(1500);
+      if (!/Video not found/.test(await top().innerText())) throw new Error('unknown id: ' + await top().innerText());
+    }
     await checkId('https://youtu.be/9bZkp7q19f0');
     if (!(await top().locator('iframe').getAttribute('src')).endsWith('/9bZkp7q19f0')) throw new Error('short url not parsed');
     await top().getByLabel('Title:', { exact: true }).fill(`Video ${stamp}`); await top().getByLabel('Title:', { exact: true }).blur();

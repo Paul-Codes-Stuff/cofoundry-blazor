@@ -461,8 +461,8 @@ endpoints once the AngularJS admin is gone.
 
 ## Known gaps
 
-* The YouTube field's lookup with an API key hasn't been tested (the sandbox has no key), and the preview shows
-  YouTube's "Error 153" in headless Chrome. The AngularJS field embeds the same url
+* The YouTube field's lookup with an API key works (tested 2026-11-03 with a real key: title and description
+  fill in, an unknown id says "Video not found"). The preview shows YouTube's "Error 153" in headless Chrome. The AngularJS field embeds the same url
 * The visual editor's block menus (and their "+" add-below button) open on mouse hover only (`mouseenter` in
   `wwwroot/js/visual-editor.js`), with no touch handling. Phone browsers usually turn a tap into a hover, but it
   hasn't been tried on a touch device. The admin's small-screen layout (see "Styles") has only been checked in
