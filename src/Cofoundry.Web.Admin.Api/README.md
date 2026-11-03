@@ -83,3 +83,11 @@ Its routes then follow `Cofoundry:AdminApi:BaseUrl`. A plugin that still ships a
 its controllers on `Cofoundry.Web.Admin`'s base class for now: that client builds its urls from the AngularJS
 admin's directory (`/{DirectoryName}/api/plugins/`), which is this API's path only when `Cofoundry.Web.Admin`
 isn't installed.
+Such a plugin can add the move as a separate copy, as the repo's plugins have:
+
+* `Cofoundry.Plugins.ErrorLogging.Admin.Api` (`plugins/errors`)
+* `Cofoundry.Plugins.YouTube.Admin.Api` (`plugins/youtube-settings`, which includes the API key, as before)
+
+Each is a copy of the controllers in the plugin's AngularJS `*.Admin` package, which keeps its own, so the
+two can be installed together (different MVC areas, and different paths when `BaseUrl` differs). The Blazor
+admin doesn't need them: they're for code that calls the plugins' endpoints once `Cofoundry.Web.Admin` is gone.

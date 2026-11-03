@@ -430,6 +430,12 @@ The plugins' Blazor admin parts are separate packages next to their AngularJS on
 `src/Cofoundry.Plugins`), so a site installs whichever admin it runs, or both during the migration. Dev.Sandbox
 references both versions of each.
 
+The plugins' admin API endpoints have the same split: `Cofoundry.Plugins.ErrorLogging.Admin.Api` and
+`Cofoundry.Plugins.YouTube.Admin.Api` are copies of the controllers in the AngularJS `*.Admin` packages, on
+`Cofoundry.Web.Admin.Api` (so they follow `Cofoundry:AdminApi:BaseUrl`, `/admin-next/api` in the sandbox). The
+originals stay where they are. The Blazor admin doesn't call them, so they're only for code that uses the
+endpoints once the AngularJS admin is gone.
+
 * **Error Logging** (`Cofoundry.Plugins.ErrorLogging.Admin.Blazor`): the error log module (`COFERR`), a list
   with a text filter and a read-only details page at `/admin-next/errors`. It describes its module itself
   (`AdminBlazorModule.Module`), so it works without the AngularJS package. Compared with the AngularJS pages,

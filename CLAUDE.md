@@ -68,8 +68,11 @@ Agreed direction:
    `src/Cofoundry.Web.Admin.Api` (read its README) has the API controllers, model binders, `BaseAdminApiController`
    and `ForAdminApiController`, with no AngularJS dependency and `Cofoundry.Web.Admin` untouched. Its base url is
    `Cofoundry:AdminApi:BaseUrl` (default `{Cofoundry:Admin:DirectoryName}/api`; the sandbox uses `admin-next/api`).
-   The plugins' controllers still derive from `Cofoundry.Web.Admin`'s base class, because their AngularJS clients
-   build urls from the AngularJS admin's directory.
+   The plugins' controllers still derive from `Cofoundry.Web.Admin`'s base class in their AngularJS packages,
+   because their AngularJS clients build urls from the AngularJS admin's directory. **Done as copies, the same
+   way:** `Cofoundry.Plugins.ErrorLogging.Admin.Api` and `Cofoundry.Plugins.YouTube.Admin.Api` (on
+   `Cofoundry.Web.Admin.Api`, in the plugin folders next to the `*.Admin.Blazor` ones, packed by `fork-pack.yml`);
+   the originals are untouched. Vimeo has no controllers. `admin-api-step.js` compares their GETs.
 2. Keep the Blazor admin on in-process domain calls. Routing it through the API wouldn't help compatibility.
 3. The bigger break is the **AngularJS extension model**: custom modules, custom form-field directives (e.g. the
    YouTube plugin) and shared AngularJS services. Blazor now has its own extension points

@@ -32,7 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.ErrorLogging\Cofoundry.Plugins.ErrorLogging.Admin.Api\Cofoundry.Plugins.ErrorLogging.Admin.Api.csproj" />
     <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.ErrorLogging\Cofoundry.Plugins.ErrorLogging.Admin.Blazor\Cofoundry.Plugins.ErrorLogging.Admin.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.YouTube\Cofoundry.Plugins.YouTube.Admin.Api\Cofoundry.Plugins.YouTube.Admin.Api.csproj" />
     <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.YouTube\Cofoundry.Plugins.YouTube.Admin.Blazor\Cofoundry.Plugins.YouTube.Admin.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.Vimeo\Cofoundry.Plugins.Vimeo.Admin.Blazor\Cofoundry.Plugins.Vimeo.Admin.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.Imaging.SkiaSharp\Cofoundry.Plugins.Imaging.SkiaSharp\Cofoundry.Plugins.Imaging.SkiaSharp.csproj" />

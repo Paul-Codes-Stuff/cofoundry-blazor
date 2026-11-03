@@ -2,7 +2,7 @@
 // (Cofoundry:AdminApi:BaseUrl) next to Cofoundry.Web.Admin's original at /admin/api.
 //   node .claude/skills/run-blazor-admin/driver.js run .claude/skills/run-blazor-admin/admin-api-step.js
 // It compares GET responses from both copies (only the copy's are checked when the AngularJS admin isn't
-// installed, as in a BlazorAdminOnly build), then adds, edits and deletes a role through the copy. It
+// installed, as in a BlazorAdminOnly build; that includes the Error Logging and YouTube plugins' endpoints), then adds, edits and deletes a role through the copy. It
 // leaves nothing behind unless a step fails between the add and the delete (role "Admin API test <stamp>").
 const NEW = '/admin-next/api/';
 const OLD = '/admin/api/';
@@ -15,7 +15,7 @@ module.exports = async (page, c) => {
   const write = (method, url, data) => api.fetch(url, { method, data, headers: { [csrf.header]: csrf.token } });
 
   await c.step('signed out: 401, not the admin or a page', async () => {
-    const anon = await page.context().browser().newContext({ baseURL: new URL(page.url()).origin });
+    const anon = await page.context().browser().newContext({ baseURL: new URL(page.url()).origin, ignoreHTTPSErrors: true });
     const res = await anon.request.get(NEW + 'dashboard', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     await anon.close();
     if (res.status() !== 401) throw new Error('status ' + res.status());
@@ -36,6 +36,7 @@ module.exports = async (page, c) => {
     const documentId = await firstId('documents', 'documentAssetId');
     const templateId = await firstId('page-templates', 'pageTemplateId');
     const customEntity = await firstId('custom-entity-definitions', 'customEntityDefinitionCode');
+    const errorId = await firstId('plugins/errors', 'errorId');
     const paths = [
       'account', 'dashboard', 'locales', 'permissions', 'user-areas', 'user-areas/COF/password-policy',
       'users?userAreaCode=COF', 'roles', `roles/${roleId}`, 'pages', `pages/${pageId}`, `pages/${pageId}/versions`,
@@ -46,6 +47,8 @@ module.exports = async (page, c) => {
       `custom-entity-definitions/${customEntity}/routes`, `custom-entity-definitions/${customEntity}/data-model-schema`,
       `custom-entities?customEntityDefinitionCode=${customEntity}`, 'custom-entity-data-model-schemas',
       'custom-entity-routing-rules', 'nested-data-model-schemas',
+      // The plugins' *.Admin.Api packages (Error Logging, YouTube).
+      'plugins/errors', `plugins/errors/${errorId}`, 'plugins/youtube-settings',
     ];
     // Lists can be empty (e.g. no pages yet): skip their per-item paths.
     const skipped = paths.filter(p => p.includes('undefined'));

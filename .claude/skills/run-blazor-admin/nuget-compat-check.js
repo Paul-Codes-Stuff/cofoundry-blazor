@@ -21,7 +21,9 @@ const projects = [
   'src/Cofoundry.Web.Admin.Blazor/Cofoundry.Web.Admin.Blazor.csproj',
   'src/Cofoundry.Web.Admin.Api/Cofoundry.Web.Admin.Api.csproj',
   'src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Blazor/Cofoundry.Plugins.ErrorLogging.Admin.Blazor.csproj',
+  'src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Api/Cofoundry.Plugins.ErrorLogging.Admin.Api.csproj',
   'src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Blazor/Cofoundry.Plugins.YouTube.Admin.Blazor.csproj',
+  'src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Api/Cofoundry.Plugins.YouTube.Admin.Api.csproj',
   'src/Cofoundry.Plugins/Cofoundry.Plugins.Vimeo/Cofoundry.Plugins.Vimeo.Admin.Blazor/Cofoundry.Plugins.Vimeo.Admin.Blazor.csproj',
 ];
 // Published code the new projects depend on, which this branch must leave as released.

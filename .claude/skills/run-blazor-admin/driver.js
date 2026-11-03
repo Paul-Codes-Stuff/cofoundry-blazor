@@ -163,6 +163,8 @@ async function smoke(page, c) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const context = await browser.newContext({
     baseURL: BASE,
+    // The sandbox may redirect http to its https port, which uses the dev certificate.
+    ignoreHTTPSErrors: true,
     viewport: { width: 1400, height: 900 },
     storageState: fs.existsSync(STATE) ? STATE : undefined,
     // e.g. BROWSER_TZ=America/New_York, for fields that work in the browser's time zone.
