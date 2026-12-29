@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+
 namespace Cofoundry.Web.Admin.Blazor;
 
 /// <summary>
@@ -183,6 +185,19 @@ public static class AdminBlazorRoutes
     /// followed by "/api": the admin doesn't handle requests under it.
     /// </summary>
     public const string ApiRoute = "/api";
+
+    /// <summary>
+    /// True if <paramref name="path"/> is a script or package asset requested relative to the admin's base href
+    /// (e.g. "/admin-next/_framework/x.lib.module.js"), with the path the site serves it at
+    /// ("/_framework/x.lib.module.js"). Blazor's own endpoints under "_framework" aren't scripts and stay in the admin.
+    /// </summary>
+    internal static bool TryGetSiteAssetPath(PathString path, out PathString assetPath)
+    {
+        return path.StartsWithSegments(Root, StringComparison.OrdinalIgnoreCase, out assetPath)
+            && (assetPath.StartsWithSegments("/_content", StringComparison.OrdinalIgnoreCase)
+                || (assetPath.StartsWithSegments("/_framework", StringComparison.OrdinalIgnoreCase)
+                    && assetPath.Value!.EndsWith(".js", StringComparison.OrdinalIgnoreCase)));
+    }
 
     /// <summary>
     /// The account recovery page linked from the reset password email, which adds the token as a

@@ -39,4 +39,26 @@ public class AdminBlazorRoutesTests
     {
         Assert.Equal(expected, AdminBlazorRoutes.ChangePassword(returnUrl));
     }
+
+    [Theory]
+    [InlineData("/admin-next/_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.v1vy2to33n.lib.module.js", "/_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.v1vy2to33n.lib.module.js")]
+    [InlineData("/Admin-Next/_framework/blazor.web.js", "/_framework/blazor.web.js")]
+    [InlineData("/admin-next/_content/Example/Example.lib.module.js", "/_content/Example/Example.lib.module.js")]
+    public void TryGetSiteAssetPath_WhenAssetUnderAdmin_ReturnsPathOnSite(string path, string expected)
+    {
+        Assert.True(AdminBlazorRoutes.TryGetSiteAssetPath(path, out var assetPath));
+        Assert.Equal(expected, assetPath.Value);
+    }
+
+    [Theory]
+    [InlineData("/admin-next")]
+    [InlineData("/admin-next/pages")]
+    [InlineData("/admin-next/_blazor/negotiate")]
+    [InlineData("/admin-next/_framework/opaque-redirect")]
+    [InlineData("/admin-next/_contents/a.js")]
+    [InlineData("/_framework/blazor.web.js")]
+    public void TryGetSiteAssetPath_WhenNotAssetUnderAdmin_ReturnsFalse(string path)
+    {
+        Assert.False(AdminBlazorRoutes.TryGetSiteAssetPath(path, out _));
+    }
 }

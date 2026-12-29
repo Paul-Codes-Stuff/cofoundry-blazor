@@ -17,9 +17,11 @@ let failures = 0;
   const context = await browser.newContext({ baseURL: base, viewport: { width: 1400, height: 900 } });
   const page = await context.newPage();
   const problems = [];
+  // Not problems: no favicon, and the .NET 11 SDK's Hot Reload script asking whether `dotnet watch` is running.
+  const expected404 = /\/favicon\.ico$|\/_framework\/dotnet-browser-tools\/hot-reload-settings\.json$/;
   page.on('pageerror', e => problems.push('[pageerror] ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) problems.push('[console.error] ' + m.text()); });
-  page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) problems.push(`[http ${r.status()}] ${r.url()}`); });
+  page.on('console', m => { if (m.type() === 'error' && !expected404.test(m.location().url)) problems.push('[console.error] ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400 && !expected404.test(r.url())) problems.push(`[http ${r.status()}] ${r.url()}`); });
   const settle = async (ms = 1500) => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(ms); };
   const text = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ').trim();
   const shot = name => page.screenshot({ path: path.join(outDir, name + '.png'), fullPage: true });
@@ -79,6 +81,16 @@ let failures = 0;
     if (!/My Profile/.test(await text())) throw new Error('account: ' + (await text()).slice(0, 200));
     const session = await page.request.get(prefix + '/auth/session');
     if (session.status() !== 204) throw new Error('session check ' + session.status());
+  });
+
+  // Blazor resolves JS initializers against the base href, e.g. the .NET 11 SDK's Hot Reload one in Debug builds.
+  await step('scripts under the prefix redirect to the site root', async () => {
+    const script = await page.request.get(prefix + '/_framework/blazor.web.js?v=1', { maxRedirects: 0 });
+    if (script.status() !== 302 || script.headers().location !== '/_framework/blazor.web.js?v=1') throw new Error(`${script.status()} ${script.headers().location}`);
+    const loaded = await page.request.get(prefix + '/_framework/blazor.web.js');
+    if (loaded.status() !== 200) throw new Error('script: ' + loaded.status());
+    const other = await page.request.get(prefix + '/_framework/opaque-redirect', { maxRedirects: 0 });
+    if (/^\/_framework/.test(other.headers().location || '')) throw new Error("Blazor's own endpoint redirected");
   });
 
   await step('the default prefix is not mapped', async () => {

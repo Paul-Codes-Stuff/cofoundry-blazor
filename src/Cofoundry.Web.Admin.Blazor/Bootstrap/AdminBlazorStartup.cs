@@ -116,6 +116,20 @@ public class AdminBlazorStartupConfigurationTask
         // e.g. the Blazor admin at "admin" and the API at its default "admin/api". No admin page uses it.
         app.MapWhen(IsAdminRequest, admin =>
         {
+            // Blazor loads JS initializers relative to the base href, but they're served from the site's root. The
+            // .NET 11 SDK adds one to Debug builds (Hot Reload), and a missing one stops Blazor from starting.
+            admin.Use((context, next) =>
+            {
+                var request = context.Request;
+                if (AdminBlazorRoutes.TryGetSiteAssetPath(request.Path, out var assetPath))
+                {
+                    context.Response.Redirect(request.PathBase.Add(assetPath).ToUriComponent() + request.QueryString.ToUriComponent());
+                    return Task.CompletedTask;
+                }
+
+                return next(context);
+            });
+
             // What app.Map does: the prefix moves from the Path to the PathBase.
             admin.Use((context, next) =>
             {
