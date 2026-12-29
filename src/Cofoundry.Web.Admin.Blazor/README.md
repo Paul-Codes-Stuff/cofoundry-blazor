@@ -14,7 +14,7 @@ Reference this project from your website next to `Cofoundry.Web.Admin`. Cofoundr
 registrations and DI registrations are discovered automatically, so no extra `Program.cs` code is needed.
 
 It needs no changes to Cofoundry itself: it runs on the published Cofoundry.Core, Cofoundry.Domain and
-Cofoundry.Web packages (checked against 0.13.2 with `nuget-compat-check.js` in the `run-blazor-admin` skill), as
+Cofoundry.Web packages (checked against 0.13.3 with `nuget-compat-check.js` in the `run-blazor-admin` skill), as
 do `Cofoundry.Web.Admin.Api` and the plugins' `*.Admin.Blazor` packages.
 
 The host project must also set `RequiresAspNetWebAssets`. The SDK only serves `_framework/blazor.web.js`
@@ -135,7 +135,7 @@ packages at that version (`Cofoundry.Core`, `Cofoundry.Domain`, `Cofoundry.Web` 
 `>=` dependencies):
 
 ```
-dotnet pack src/Cofoundry.Web.Admin.Blazor -c Release -o artifacts -p:CofoundryPackageVersion=0.13.2 -p:Version=0.13.2-blazor.1
+dotnet pack src/Cofoundry.Web.Admin.Blazor -c Release -o artifacts -p:CofoundryPackageVersion=0.13.3 -p:Version=0.13.3-blazor.1
 ```
 
 Pack each project on its own (`dotnet pack` takes one project at a time), from a clean clone or a copy: the switch
@@ -143,7 +143,7 @@ restores the project against different references, so it would leave the working
 with the solution build. Packed with the rest of Cofoundry instead (its own build), the property is unset and the
 packages depend on that release, like the others.
 
-Checked with 0.13.2: the packages restore `Cofoundry.Web` 0.13.2 and the plugins' 0.13.2 packages from nuget.org, and a
+Checked with 0.13.3: the packages restore `Cofoundry.Web` 0.13.3 and the plugins' 0.13.3 packages from nuget.org, and a
 site made from the `cofoundry-web` template as in "Using the Blazor admin in a new project" passes the skill's
 `setup-test.js` and its Pages, Images and Documents, Site Settings, Roles and Users and Page Templates steps. The static files (`_content/Cofoundry.Web.Admin.Blazor/...`) come from the package's static
 web assets, so nothing needs copying.

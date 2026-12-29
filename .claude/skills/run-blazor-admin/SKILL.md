@@ -248,7 +248,8 @@ NODE_PATH="$TEMP/blazor-admin-pw/node_modules" node .claude/skills/run-blazor-ad
 
 It checks the signed-out redirect to `/cms/auth/login` (with styles applied), sign in, that no nav link
 points at `/admin-next`, in-app navigation and back, a dialog, direct loads of the root and a static SSR page,
-the session check, that `/admin-next` no longer serves the admin, and sign out. It opens the first page's
+the session check, that scripts requested under the prefix redirect to the site root, that `/admin-next` no
+longer serves the admin, and sign out. It opens the first page's
 details, so it needs at least one page (the "nav links" and "dialog" steps fail on an empty pages list). Stop that sandbox only, e.g. in
 PowerShell: `Get-CimInstance Win32_Process -Filter "Name='Dev.Sandbox.Blazor.exe'" | ? CommandLine -match 5008 | % { Stop-Process -Id $_.ProcessId }`.
 
@@ -290,19 +291,19 @@ Stop it alone with the PowerShell line in "Directory name".
 
 The new projects (the Blazor admin, `Cofoundry.Web.Admin.Api`, the plugins' `*.Admin.Blazor`) must work with the
 published Cofoundry packages, so the branch leaves Core, Domain, Web, `eng/Base.props` and the plugins' other
-projects as released (see CLAUDE.md). To check, with internet access (no sandbox needed, about 2 minutes):
+projects as released (see CLAUDE.md). To check, with internet access (no sandbox needed, under a minute):
 
 ```bash
 node .claude/skills/run-blazor-admin/nuget-compat-check.js          # latest stable Cofoundry.Web
-node .claude/skills/run-blazor-admin/nuget-compat-check.js 0.13.2   # a given release
+node .claude/skills/run-blazor-admin/nuget-compat-check.js 0.13.3   # a given release
 ```
 
 It reads the commit the release was built from (its nuspec's `repository commit`) and fails if those projects
-differ from it here, then copies the new projects' tracked files to a temp folder and builds each with
+differ from it here, then copies the new projects' tracked files to a temp folder and builds them together with
 `-p:CofoundryPackageVersion=<version>`, the switch packing uses (see "Packaging" in the admin's README). Only
 tracked files are copied, so `git add -N` a new file first or the build fails on its missing type. `KEEP=1` keeps
 the copy and prints its path. A release whose commit isn't in this clone skips the source half: fetch
-`cofoundry-cms/cofoundry` first. Checked: 0.13.2 passes both; 0.13.1 fails the source half (its csproj package
+`cofoundry-cms/cofoundry` first. Checked: 0.13.3 passes both; 0.13.2 fails the source half (its csproj package
 versions differ) and still builds.
 
 ### Packed packages in a test site
@@ -315,19 +316,19 @@ run it on an empty database. `$S` is any scratch folder outside the repo:
 mkdir -p "$S/packsrc" "$S/feed" "$S/site"
 git ls-files -z -- src eng Cofoundry.sln | tar --null -T - -cf - | tar -xf - -C "$S/packsrc"
 cd "$S/packsrc" && for p in src/Cofoundry.Web.Admin.Blazor src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Blazor; do
-  dotnet pack "$p" -c Release -o "$S/feed" -p:CofoundryPackageVersion=0.13.2 -p:Version=0.13.2-blazor.1; done
+  dotnet pack "$p" -c Release -o "$S/feed" -p:CofoundryPackageVersion=0.13.3 -p:Version=0.13.3-blazor.1; done
 cd templates/Cofoundry.Templates/Cofoundry.Templates.Web && git ls-files -z . | tar --null -T - -cf - | tar -xf - -C "$S/site"
 ```
 
 Then in `$S/site`: follow "Using the Blazor admin in a new project" in the README with `PackageReference`s
 (`Cofoundry.Web.Admin.Blazor` and `Cofoundry.Plugins.ErrorLogging.Admin.Blazor` at the packed version,
-`Cofoundry.Plugins.Imaging.SkiaSharp` and `Cofoundry.Plugins.SiteMap` at 0.13.2), add a `nuget.config` with
+`Cofoundry.Plugins.Imaging.SkiaSharp` and `Cofoundry.Plugins.SiteMap` at 0.13.3), add a `nuget.config` with
 `$S/feed` and nuget.org as sources and a `globalPackagesFolder` inside `$S` (so a repack at the same version isn't
 served from the cache), `dotnet build`, and run it on an empty database as in "First-run setup", e.g. on port 5009.
 `setup-test.js` with `ADMIN_ROOT=/admin`, then the `driver.js` steps with `BASE_URL`, after restarting the site
 with `Cofoundry__AdminBlazor__DirectoryName=admin-next` (most steps assume that prefix). Expect
 `page-templates-step.js`'s filter check to fail: the template has one page template, so filtering can't shorten
-the list. On the fork (not upstream), `.github/workflows/fork-pack.yml` packs all five in GitHub Actions.
+the list. On the fork (not upstream), `.github/workflows/fork-pack.yml` packs all seven in GitHub Actions.
 
 ## Admin API base url collision
 
@@ -403,6 +404,7 @@ can compare the two side by side.
 |---|---|
 | Blank grey page, `[http 404] .../_framework/blazor.web.js` | The host is missing `<RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>`. The SDK only adds the Blazor script when the host itself has `.razor` files. |
 | Page body empty, log shows `Authentication schemes cannot be specified for components` | Something put `AuthenticationSchemes` on a component's `[Authorize]`. Use `[AdminBlazorAuthorize]`, which carries the scheme in its policy. |
+| Pages list shows `Entity of type 'Cofoundry.Domain.PageRoute' ... could not be found` | Another sandbox on the same database added a page, which this one's cache doesn't have. Run steps that create pages on one sandbox at a time, or restart it. |
 | `Playwright requires Node.js 18 or higher` | You installed a newer playwright-core. Pin it to `1.32.3`. |
 | `strict mode violation: getByLabel(...) resolved to 2 elements` | Add `{ exact: true }`. |
 | Input shows literal text like `Value` or `_command.Title` | A `string` component parameter was given a bare name. Write `Value="@x"`. |

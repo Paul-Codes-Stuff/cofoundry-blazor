@@ -1,11 +1,11 @@
 // Checks the Blazor admin still works with published Cofoundry NuGet packages, so a site can install it
 // without upgrading Cofoundry.Core, Cofoundry.Domain and Cofoundry.Web (see "NuGet compatibility" in SKILL.md).
 //   node .claude/skills/run-blazor-admin/nuget-compat-check.js            # the latest stable Cofoundry.Web
-//   node .claude/skills/run-blazor-admin/nuget-compat-check.js 0.13.2     # a given version
+//   node .claude/skills/run-blazor-admin/nuget-compat-check.js 0.13.3     # a given version
 //   KEEP=1 node ...                                                        # keep the copy, for a look
 // 1. Compares the repo's Core, Domain and Web (and the plugins' non-Blazor projects) with the commit the
 //    package was built from (its nuspec's repository commit): any difference is code the packages lack.
-// 2. Copies the new projects (git-tracked files only) to a temp folder and builds each one with
+// 2. Copies the new projects (git-tracked files only) to a temp folder and builds them in one parallel run with
 //    -p:CofoundryPackageVersion, which swaps their references to the published projects for those packages,
 //    as packing does (see "Packaging" in the admin's README).
 // Needs the .NET SDK, git and internet access. Exits 1 on any failure.
@@ -60,7 +60,7 @@ const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8'
       console.log(`       commit ${commit.slice(0, 8)} isn't in this clone (fetch cofoundry-cms/cofoundry): source not compared`);
     } else {
       const pluginsPublished = git('ls-files', 'src/Cofoundry.Plugins').split('\n')
-        .filter(f => f && !/\.Admin\.Blazor\//.test(f)).map(f => f.split('/').slice(0, 4).join('/'));
+        .filter(f => f && !/\.Admin\.(Blazor|Api)\//.test(f)).map(f => f.split('/').slice(0, 4).join('/'));
       const paths = [...published, ...new Set(pluginsPublished)];
       const changed = git('diff', '--stat', commit, 'HEAD', '--', ...paths).replace(/\s+$/, '');
       if (changed) fail(`published projects changed since ${version} (${commit.slice(0, 8)}):\n${changed}`);
@@ -87,16 +87,39 @@ const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8'
 </Project>
 `);
 
-  for (const project of projects) {
-    const name = path.basename(project, '.csproj');
+  // One MSBuild run for all of them, so projects build in parallel and shared ones build once.
+  const traversal = path.join(out, 'all.proj');
+  fs.writeFileSync(traversal, `<Project DefaultTargets="Build">
+  <ItemGroup>
+${projects.map(p => `    <P Include="${p}" />`).join('\n')}
+  </ItemGroup>
+  <Target Name="Restore"><MSBuild Projects="@(P)" Targets="Restore" /></Target>
+  <Target Name="Build"><MSBuild Projects="@(P)" Targets="Build" BuildInParallel="true" ContinueOnError="ErrorAndContinue" /></Target>
+</Project>
+`);
+  // Separate runs: a build in the same run as the restore wouldn't see the props files the restore writes.
+  let output = '';
+  let ok = true;
+  for (const target of ['Restore', 'Build']) {
+    if (!ok) break;
     try {
-      execFileSync('dotnet', ['build', path.join(out, project), `-p:CofoundryPackageVersion=${version}`, '--nologo', '-v', 'q', '-clp:ErrorsOnly'], { encoding: 'utf8', stdio: 'pipe' });
-      console.log(`[PASS] build: ${name}`);
+      output += execFileSync('dotnet', ['msbuild', traversal, `-t:${target}`, `-p:CofoundryPackageVersion=${version}`, '-m', '-nologo', '-v:q', '-clp:ErrorsOnly'],
+        { encoding: 'utf8', stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
     } catch (e) {
-      const errors = [...new Set(((e.stdout || '') + (e.stderr || '')).split('\n').filter(l => /error/i.test(l)).map(l => l.replace(/\s*\[[^\]]*\]\s*$/, '').trim()))];
-      fail(`build: ${name}\n       ${errors.slice(0, 20).join('\n       ')}`);
+      ok = false;
+      output += (e.stdout || '') + (e.stderr || '');
     }
   }
+  const errors = [...new Set(output.split('\n').filter(l => /error/i.test(l)).map(l => l.trim()))];
+  for (const project of projects) {
+    const name = path.basename(project, '.csproj');
+    const own = errors.filter(l => l.includes(`${name}.csproj`));
+    const built = fs.existsSync(path.join(out, path.dirname(project), 'bin', 'Debug', framework, `${name}.dll`));
+    if (built && !own.length) console.log(`[PASS] build: ${name}`);
+    else fail(`build: ${name}\n       ${own.slice(0, 20).join('\n       ') || 'not built'}`);
+  }
+  // Anything not tied to one of the projects, e.g. MSBuild itself failing.
+  if (!ok && !failures) fail(`build:\n       ${errors.slice(0, 20).join('\n       ') || output.slice(-2000)}`);
 
   if (process.env.KEEP) console.log('       kept: ' + out);
   else fs.rmSync(out, { recursive: true, force: true });

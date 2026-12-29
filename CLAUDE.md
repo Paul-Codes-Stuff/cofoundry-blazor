@@ -41,8 +41,9 @@ Read `src/Cofoundry.Web.Admin.Blazor/README.md` first: it has the status, what i
   out of it, and check layout changes at phone width with `mobile-step.js` as well as `styles-step.js`.
 - **Dropdown data** is loaded up front by `AdminLookups`, not by self-loading selector components.
 - **Works with the published packages:** the Blazor admin, `Cofoundry.Web.Admin.Api` and the plugins'
-  `*.Admin.Blazor` packages must run on the released Cofoundry.Core, Cofoundry.Domain and Cofoundry.Web packages
-  (0.13.2 so far), so a site can add them without upgrading Cofoundry. **Do not change `Cofoundry.Core`,
+  `*.Admin.Blazor` packages must run on the released Cofoundry.Core, Cofoundry.Domain and Cofoundry.Web packages,
+  so a site on that release can add them without waiting for a new one. The minimum is 0.13.3, a security release
+  (decided 2026-12-29; packages up to 0.13.2.9 are for 0.13.2). **Do not change `Cofoundry.Core`,
   `Cofoundry.Domain`, `Cofoundry.Web`, `eng/Base.props` or the plugins' non-Blazor projects.** Anything the admin
   needs goes in the admin, even if a core change would be neater. `nuget-compat-check.js` in the skill checks
   both halves (no source changes since the release's commit, and a build against the packages); run it before
@@ -131,6 +132,9 @@ Agreed direction:
   dialog's content sits under the outlet, outside the layout's boundary: `ModalDialog`'s own boundary catches
   those. Use `AdminErrorBoundary`, never a bare `ErrorBoundary`, so `IAdminBlazorErrorHandler`s (the Error
   Logging plugin) hear about it: a circuit's exceptions never reach request middleware.
+- **Blazor loads JS initializers (`*.lib.module.js`) relative to `<base href>`**, i.e. under `/admin-next`, but static
+  files are only served from the site's root, and one 404 stops Blazor starting (blank page). The admin's branch redirects
+  them (`AdminBlazorRoutes.TryGetSiteAssetPath`). The .NET 11 SDK adds one (Hot Reload) to every Debug build, `net10.0` included.
 - The host needs `<RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>` or `blazor.web.js` 404s.
 - Field help text goes through `FieldHelp`, which registers with the enclosing `FormSection` so its "Help"
   button appears and toggles `show-helpers`. Don't hand-write `<p class="help-inline">`: it would stay hidden.
