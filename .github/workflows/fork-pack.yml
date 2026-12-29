@@ -16,9 +16,9 @@ on:
       cofoundry-version:
         description: Released Cofoundry version the packages depend on (at least)
         required: true
-        default: 0.13.2
+        default: 0.13.3
       version:
-        description: Package version (blank for <cofoundry-version>.<run number>, e.g. 0.13.2.4)
+        description: Package version (blank for <cofoundry-version>.<run number>, e.g. 0.13.3.4)
         required: false
       push:
         description: Push to GitHub Packages
