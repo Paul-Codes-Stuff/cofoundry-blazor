@@ -3,7 +3,7 @@
 # to cofoundry-cms/cofoundry. Run manually from the Actions tab.
 #
 # Tests and packs the Blazor admin packages (Cofoundry.Web.Admin.Blazor, Cofoundry.Web.Admin.Api
-# and the plugins' *.Admin.Blazor packages) against the released Cofoundry packages, so they
+# and the plugins' *.Admin.Blazor and *.Admin.Api packages) against the released Cofoundry packages, so they
 # install on a site without upgrading Cofoundry (see "Packaging" in the admin's README). The
 # packages are saved as a run artifact and, optionally, pushed to this repository owner's
 # GitHub Packages feed. Installing from that feed needs a token with read:packages.
@@ -16,9 +16,9 @@ on:
       cofoundry-version:
         description: Released Cofoundry version the packages depend on (at least)
         required: true
-        default: 0.13.2
+        default: 0.13.3
       version:
-        description: Package version (blank for <cofoundry-version>.<run number>, e.g. 0.13.2.4)
+        description: Package version (blank for <cofoundry-version>.<run number>, e.g. 0.13.3.4)
         required: false
       push:
         description: Push to GitHub Packages
@@ -61,7 +61,9 @@ jobs:
           src/Cofoundry.Web.Admin.Blazor \
           src/Cofoundry.Web.Admin.Api \
           src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Blazor \
+          src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Api \
           src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Blazor \
+          src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Api \
           src/Cofoundry.Plugins/Cofoundry.Plugins.Vimeo/Cofoundry.Plugins.Vimeo.Admin.Blazor
         do
           dotnet pack "$project" --configuration Release --output artifacts --nologo \
