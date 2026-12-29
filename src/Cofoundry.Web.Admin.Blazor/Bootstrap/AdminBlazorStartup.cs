@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
@@ -75,6 +76,11 @@ public class AdminBlazorStartupConfigurationTask
     , IRunAfterStartupConfigurationTask
     , IRunBeforeStartupConfigurationTask
 {
+    /// <summary>
+    /// Where Blazor maps the circuits' endpoints, within the admin.
+    /// </summary>
+    private const string BlazorPath = "/_blazor";
+
     private readonly AdminSettings _adminSettings;
     private readonly AdminBlazorSettings _adminBlazorSettings;
     private readonly AdminBlazorModuleRegistry _moduleRegistry;
@@ -137,6 +143,14 @@ public class AdminBlazorStartupConfigurationTask
                 request.Path.StartsWithSegments(AdminBlazorRoutes.Root, StringComparison.OrdinalIgnoreCase, out var matched, out var remaining);
                 request.PathBase = request.PathBase.Add(matched);
                 request.Path = remaining;
+
+                // No error pages for the circuit's own requests, which no one sees. A closing tab posts a form to
+                // "_blazor/disconnect"; if the connection drops part way Blazor returns a 400, and Cofoundry's error
+                // page would then fail on the same unreadable form (its status code binds as 0) and log an exception.
+                if (remaining.StartsWithSegments(BlazorPath) && context.Features.Get<IStatusCodePagesFeature>() is { } statusCodePages)
+                {
+                    statusCodePages.Enabled = false;
+                }
 
                 return next(context);
             });
@@ -202,7 +216,7 @@ public class AdminBlazorStartupConfigurationTask
             .Select(r => r.Template.Trim('/').Split('/')[0])
             .Where(s => s.Length > 0 && !s.StartsWith('{'));
 
-        return pageSegments.Concat([AdminBlazorRoutes.ApiRoute.Trim('/'), "_blazor"]);
+        return pageSegments.Concat([AdminBlazorRoutes.ApiRoute.Trim('/'), BlazorPath.Trim('/')]);
     }
 
     private static bool IsAdminRequest(HttpContext context)

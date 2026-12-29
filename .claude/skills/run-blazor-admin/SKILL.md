@@ -157,7 +157,8 @@ node .claude/skills/run-blazor-admin/driver.js run path/to/step.js              
   checking the cookie is re-issued again. It deletes the user.
 - **`error-boundary-step.js`** throws from the sandbox's dev-only `/admin-next/test/error` page
   (`Cofoundry/Admin/Blazor/Shared/ErrorBoundaryTestPage.razor`), on a click and on load, and checks the error
-  message, "Try again" and that navigating away recovers. It logs four "Error boundary test" errors in
+  message, "Try again" and that navigating away recovers. It also checks an unreadable
+  `_blazor/disconnect` request gets a plain 400 (it used to log an exception). It logs four "Error boundary test" errors in
   `sandbox.log`; they're expected.
 - **`session-step.js`** copies the admin's cookies into a new browser context, signs out in a second tab and
   checks the first goes to sign in when focused. The check is throttled, so it waits 15 seconds.

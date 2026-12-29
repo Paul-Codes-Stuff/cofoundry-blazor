@@ -71,4 +71,13 @@ module.exports = async (page, c) => {
       if (!rows.some(r => r.includes(message))) throw new Error('not logged: ' + message);
     }
   });
+
+  // What a tab closing on a bad connection sends: Cofoundry's error page fails on the same form, a 500 and a logged
+  // exception, so the admin turns error pages off for Blazor's requests (AdminBlazorStartupConfigurationTask).
+  await c.step('an unreadable disconnect request gets a plain 400; missing pages keep the error page', async () => {
+    const res = await page.request.post('/admin-next/_blazor/disconnect', { headers: { 'Content-Type': 'multipart/form-data' }, data: 'x' });
+    if (res.status() !== 400 || (await res.text()).length) throw new Error(`disconnect: ${res.status()} ${(await res.text()).slice(0, 200)}`);
+    const missing = await page.request.get('/admin-next/not/a/real/page');
+    if (missing.status() !== 404 || !/<html/i.test(await missing.text())) throw new Error(`missing page: ${missing.status()} ${(await missing.text()).slice(0, 200)}`);
+  });
 };
