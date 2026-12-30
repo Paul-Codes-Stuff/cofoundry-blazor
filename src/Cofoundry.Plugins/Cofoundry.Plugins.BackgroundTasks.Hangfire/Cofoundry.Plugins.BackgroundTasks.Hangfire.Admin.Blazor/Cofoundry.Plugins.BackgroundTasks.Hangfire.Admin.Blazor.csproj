@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor</PackageId>
+    <Description>Puts the Hangfire dashboard in the Cofoundry Blazor admin (Cofoundry.Web.Admin.Blazor), with permissions to view it and to manage jobs.</Description>
+    <PackageTags>Cofoundry Plugin Hangfire BackgroundTasks Admin Blazor</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RootNamespace>Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="Cofoundry.Web.Admin.Blazor.Tests" />
+  </ItemGroup>
+
+  <!-- -p:CofoundryPackageVersion swaps in the released packages, as in Cofoundry.Web.Admin.Blazor.csproj. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Cofoundry.Web.Admin.Blazor\Cofoundry.Web.Admin.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CofoundryPackageVersion)' == ''">
+    <ProjectReference Include="..\Cofoundry.Plugins.BackgroundTasks.Hangfire\Cofoundry.Plugins.BackgroundTasks.Hangfire.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CofoundryPackageVersion)' != ''">
+    <PackageReference Include="Cofoundry.Plugins.BackgroundTasks.Hangfire" Version="$(CofoundryPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

@@ -161,6 +161,16 @@ public class AdminBlazorModuleRegistry
     public string? GetUrl(string adminModuleCode) => _modules.GetValueOrDefault(adminModuleCode)?.Url;
 
     /// <summary>
+    /// True if the module's page is static SSR (<c>[ExcludeFromInteractiveRouting]</c>), so it has to be loaded from the
+    /// server rather than by Blazor's router.
+    /// </summary>
+    public bool IsStaticPage(string adminModuleCode)
+    {
+        return _modules.TryGetValue(adminModuleCode, out var module)
+            && module.PageComponent.IsDefined(typeof(ExcludeFromInteractiveRoutingAttribute), true);
+    }
+
+    /// <summary>
     /// The modules defined by their Blazor registration (<see cref="AdminBlazorModule.Module"/>).
     /// </summary>
     public IEnumerable<AdminModule> GetModuleDefinitions()

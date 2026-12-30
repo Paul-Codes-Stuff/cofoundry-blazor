@@ -9,14 +9,14 @@
         @if (_manageSiteModules.Count > 0)
         {
             <li class="category manage @SelectedIf(AdminModuleMenuCategory.ManageSite)">
-                <a href="@GetUrl(_manageSiteModules[0])" class="main-button @SelectedIf(AdminModuleMenuCategory.ManageSite)"><i class="fa fa-pencil"></i> Content</a>
+                @CategoryButton(AdminModuleMenuCategory.ManageSite, @<text><i class="fa fa-pencil"></i> Content</text>)
                 <div class="sub-nav">
                     <div class="results">
                         <ol>
                             @foreach (var module in _manageSiteModules)
                             {
                                 <li class="result @ActiveIf(module)">
-                                    <a href="@GetUrl(module)" title="@module.Description">@module.Title</a>
+                                    <a href="@GetUrl(module)" target="@GetTarget(module)" title="@module.Description">@module.Title</a>
                                 </li>
                             }
                         </ol>
@@ -27,14 +27,14 @@
         @if (_settingsModules.Count > 0)
         {
             <li class="category settings @SelectedIf(AdminModuleMenuCategory.Settings)">
-                <a href="@GetUrl(_settingsModules[0])" class="main-button @SelectedIf(AdminModuleMenuCategory.Settings)"><i class="fa fa-cog"></i> Settings</a>
+                @CategoryButton(AdminModuleMenuCategory.Settings, @<text><i class="fa fa-cog"></i> Settings</text>)
                 <div class="sub-nav">
                     <div class="results">
                         <ol>
                             @foreach (var module in _settingsModules)
                             {
                                 <li class="result @ActiveIf(module)">
-                                    <a href="@GetUrl(module)" title="@module.Description">@module.Title</a>
+                                    <a href="@GetUrl(module)" target="@GetTarget(module)" title="@module.Description">@module.Title</a>
                                 </li>
                             }
                         </ol>
@@ -62,6 +62,9 @@
     private IReadOnlyList<AdminModule> _manageSiteModules = [];
     private IReadOnlyList<AdminModule> _settingsModules = [];
     private string _currentPath = string.Empty;
+
+    // Opened by its heading rather than by being on one of its pages, until the next navigation.
+    private AdminModuleMenuCategory? _openCategory;
 
     protected override async Task OnInitializedAsync()
     {
@@ -107,6 +110,33 @@
         return module.Url.StartsWith('/') ? module.Url : "/" + module.Url;
     }
 
+    /// <summary>
+    /// Blazor's router handles clicks on links under the base href, even for a url it has no page for: it would show
+    /// "not found", then load the url again from the server. It leaves links with a target alone, so "_top" (this tab)
+    /// loads anything that isn't an interactive page of this admin straight from the server.
+    /// </summary>
+    private string? GetTarget(AdminModule module)
+    {
+        return !AdminBlazorRoutes.IsAdminUrl(GetUrl(module)) || ModuleRegistry.IsStaticPage(module.AdminModuleCode) ? "_top" : null;
+    }
+
+    /// <summary>
+    /// A category's heading opens its first page in this admin. It never opens anything else (e.g. Hangfire's dashboard
+    /// or the AngularJS admin), so when there is no such page it only shows the category's modules.
+    /// </summary>
+    private RenderFragment CategoryButton(AdminModuleMenuCategory category, RenderFragment content)
+    {
+        var cssClass = "main-button " + SelectedIf(category);
+        var firstPage = GetModules(category).FirstOrDefault(m => AdminBlazorRoutes.IsAdminUrl(GetUrl(m)));
+
+        return firstPage != null
+            ? @<a href="@GetUrl(firstPage)" target="@GetTarget(firstPage)" class="@cssClass">@content</a>
+            : @<a href="" class="@cssClass" @onclick="() => _openCategory = category" @onclick:preventDefault>@content</a>;
+    }
+
+    private IReadOnlyList<AdminModule> GetModules(AdminModuleMenuCategory category) =>
+        category == AdminModuleMenuCategory.ManageSite ? _manageSiteModules : _settingsModules;
+
     private bool IsActive(AdminModule module)
     {
         return _currentPath.StartsWith(GetUrl(module), StringComparison.OrdinalIgnoreCase);
@@ -116,9 +146,9 @@
 
     private string SelectedIf(AdminModuleMenuCategory category)
     {
-        var modules = category == AdminModuleMenuCategory.ManageSite ? _manageSiteModules : _settingsModules;
+        var isSelected = _openCategory.HasValue ? _openCategory == category : GetModules(category).Any(IsActive);
 
-        return modules.Any(IsActive) ? "selected" : string.Empty;
+        return isSelected ? "selected" : string.Empty;
     }
 
     private string GetCurrentPath()
@@ -132,6 +162,7 @@
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         _currentPath = GetCurrentPath();
+        _openCategory = null;
         InvokeAsync(StateHasChanged);
     }
 

@@ -186,6 +186,35 @@ public static class AdminBlazorRoutes
     /// </summary>
     public const string ApiRoute = "/api";
 
+    private static PathString[] _excludedPaths = [];
+
+    /// <summary>
+    /// Sets the paths under <see cref="Root"/> that the admin doesn't answer (<see cref="IAdminBlazorPathExclusion"/>).
+    /// </summary>
+    internal static void SetExcludedPaths(IEnumerable<PathString> excludedPaths)
+    {
+        _excludedPaths = excludedPaths.ToArray();
+    }
+
+    /// <summary>
+    /// True if <paramref name="url"/>, a path on this site, is one of this admin's own pages, rather than the AngularJS
+    /// admin's or something else's under the same directory.
+    /// </summary>
+    public static bool IsAdminUrl(string url)
+    {
+        return url.StartsWith('/') && IsAdminPath(new Uri("http://localhost" + url).AbsolutePath, _excludedPaths);
+    }
+
+    /// <summary>
+    /// True if the admin answers <paramref name="path"/>: it's under <see cref="Root"/>, and not in one of
+    /// <paramref name="excludedPaths"/> (relative to the root), which are left to the rest of the pipeline.
+    /// </summary>
+    internal static bool IsAdminPath(PathString path, IEnumerable<PathString> excludedPaths)
+    {
+        return path.StartsWithSegments(Root, StringComparison.OrdinalIgnoreCase, out var remaining)
+            && !excludedPaths.Any(excluded => remaining.StartsWithSegments(excluded, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>
     /// True if <paramref name="path"/> is a script or package asset requested relative to the admin's base href
     /// (e.g. "/admin-next/_framework/x.lib.module.js"), with the path the site serves it at

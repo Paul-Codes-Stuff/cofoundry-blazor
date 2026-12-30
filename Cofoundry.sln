@@ -50,6 +50,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Azure", "Azure", "{F6F4FFFC
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Cofoundry.Plugins.BackgroundTasks.Hangfire", "src\Cofoundry.Plugins\Cofoundry.Plugins.BackgroundTasks.Hangfire\Cofoundry.Plugins.BackgroundTasks.Hangfire\Cofoundry.Plugins.BackgroundTasks.Hangfire.csproj", "{898DCAC1-18AA-437A-BE24-B57FA47D174B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor", "src\Cofoundry.Plugins\Cofoundry.Plugins.BackgroundTasks.Hangfire\Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor\Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor.csproj", "{53FFBED5-2A3B-493B-9BC9-27DB6634B01B}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BackgroundTasks.Hangfire", "BackgroundTasks.Hangfire", "{E3274C98-899C-4B60-B96E-61122794E8AE}"
 	ProjectSection(SolutionItems) = preProject
 		src\Cofoundry.Plugins\Cofoundry.Plugins.BackgroundTasks.Hangfire\README.md = src\Cofoundry.Plugins\Cofoundry.Plugins.BackgroundTasks.Hangfire\README.md
@@ -314,6 +316,10 @@ Global
 		{A3E1F6C2-6B0D-4E57-9C2A-1D7E4B8F5A61}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A3E1F6C2-6B0D-4E57-9C2A-1D7E4B8F5A61}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A3E1F6C2-6B0D-4E57-9C2A-1D7E4B8F5A61}.Release|Any CPU.Build.0 = Release|Any CPU
+		{53FFBED5-2A3B-493B-9BC9-27DB6634B01B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53FFBED5-2A3B-493B-9BC9-27DB6634B01B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53FFBED5-2A3B-493B-9BC9-27DB6634B01B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53FFBED5-2A3B-493B-9BC9-27DB6634B01B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8B88D889-678D-40D3-B2D8-42FE2FB33E3A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8B88D889-678D-40D3-B2D8-42FE2FB33E3A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8B88D889-678D-40D3-B2D8-42FE2FB33E3A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -494,6 +500,7 @@ Global
 		{883632A4-7D37-496E-9844-D0B2C118C51C} = {F6F4FFFC-FB00-4604-A4DF-DBCDD648D531}
 		{F6F4FFFC-FB00-4604-A4DF-DBCDD648D531} = {C5D55C03-F2AD-4DB7-A3B0-B7BB64029E4B}
 		{898DCAC1-18AA-437A-BE24-B57FA47D174B} = {E3274C98-899C-4B60-B96E-61122794E8AE}
+		{53FFBED5-2A3B-493B-9BC9-27DB6634B01B} = {E3274C98-899C-4B60-B96E-61122794E8AE}
 		{E3274C98-899C-4B60-B96E-61122794E8AE} = {C5D55C03-F2AD-4DB7-A3B0-B7BB64029E4B}
 		{0D5495C7-4934-4440-8673-19B7FB10E7F8} = {F6F4FFFC-FB00-4604-A4DF-DBCDD648D531}
 		{F18C8FFD-CA34-4D99-9F55-EAF8D45FF083} = {C5D55C03-F2AD-4DB7-A3B0-B7BB64029E4B}

@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\Cofoundry.Web.Admin.Blazor\Cofoundry.Web.Admin.Blazor.csproj" />
     <ProjectReference Include="..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.YouTube\Cofoundry.Plugins.YouTube.Admin.Blazor\Cofoundry.Plugins.YouTube.Admin.Blazor.csproj" />
     <ProjectReference Include="..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.Vimeo\Cofoundry.Plugins.Vimeo.Admin.Blazor\Cofoundry.Plugins.Vimeo.Admin.Blazor.csproj" />
+    <ProjectReference Include="..\..\src\Cofoundry.Plugins\Cofoundry.Plugins.BackgroundTasks.Hangfire\Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor\Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor.csproj" />
   </ItemGroup>
 
 </Project>
