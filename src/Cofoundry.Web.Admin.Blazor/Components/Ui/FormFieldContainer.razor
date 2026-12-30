@@ -1,0 +1,20 @@
+<div class="control-group">
+    <div class="control-group-area">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <label class="control-label">@Title:</label>
+        }
+        <div class="controls">
+            <div>@ChildContent</div>
+        </div>
+    </div>
+    <FieldHelp Text="@Description" />
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public string? Description { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

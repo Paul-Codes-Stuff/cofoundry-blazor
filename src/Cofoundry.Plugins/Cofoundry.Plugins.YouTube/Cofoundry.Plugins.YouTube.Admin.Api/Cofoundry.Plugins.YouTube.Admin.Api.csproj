@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Cofoundry.Plugins.YouTube.Admin.Api</PackageId>
+    <Description>The YouTube plugin's admin API endpoints, for sites using Cofoundry.Web.Admin.Api instead of the AngularJS admin (Cofoundry.Web.Admin).</Description>
+    <PackageTags>Cofoundry YouTube Admin API</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RootNamespace>Cofoundry.Plugins.YouTube.Admin.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- -p:CofoundryPackageVersion swaps in the released packages, as in Cofoundry.Web.Admin.Blazor.csproj. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Cofoundry.Web.Admin.Api\Cofoundry.Web.Admin.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CofoundryPackageVersion)' == ''">
+    <ProjectReference Include="..\Cofoundry.Plugins.YouTube.Domain\Cofoundry.Plugins.YouTube.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CofoundryPackageVersion)' != ''">
+    <PackageReference Include="Cofoundry.Plugins.YouTube.Domain" Version="$(CofoundryPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

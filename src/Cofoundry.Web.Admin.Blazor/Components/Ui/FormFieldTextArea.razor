@@ -1,0 +1,38 @@
+@inherits FormFieldBase<string?>
+
+<div class="control-group form-field-text-area">
+    <div class="control-group-area @AreaCssClass">
+        <label class="control-label" for="@FieldId">@Title:</label>
+        <div class="controls">
+            @if (ShowInput)
+            {
+                <InputTextArea id="@FieldId"
+                               Value="@Value"
+                               ValueChanged="ValueChanged"
+                               ValueExpression="ValueExpression"
+                               disabled="@Disabled"
+                               rows="@Rows"
+                               maxlength="@MaxLength"
+                               placeholder="@Placeholder" />
+                <FieldValidationMessage For="ValueExpression" Title="@Title" />
+            }
+            else if (!string.IsNullOrEmpty(Value))
+            {
+                <div class="text-block-display-value text-area-display-value">@Value</div>
+            }
+            else
+            {
+                <div class="text-block-display-value">None</div>
+            }
+        </div>
+    </div>
+    <FieldHelp Text="@Description" />
+</div>
+
+@code {
+    [Parameter] public int? Rows { get; set; }
+
+    [Parameter] public int? MaxLength { get; set; }
+
+    [Parameter] public string? Placeholder { get; set; }
+}
