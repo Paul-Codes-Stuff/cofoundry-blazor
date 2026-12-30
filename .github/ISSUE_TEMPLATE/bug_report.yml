@@ -1,0 +1,51 @@
+name: Blazor admin problem
+description: Something in the Blazor admin doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        For problems with the Blazor admin. Problems with Cofoundry itself or the AngularJS admin belong in
+        [Cofoundry's issues](https://github.com/cofoundry-cms/cofoundry/issues). This is public, so please leave out
+        passwords, connection strings and personal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in and open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: Cofoundry.Web.Admin.Blazor version
+      placeholder: 0.13.3.11
+    validations:
+      required: true
+  - type: input
+    id: cofoundry-version
+    attributes:
+      label: Cofoundry version
+      placeholder: 0.13.3
+    validations:
+      required: true
+  - type: dropdown
+    id: angularjs
+    attributes:
+      label: Is the AngularJS admin (Cofoundry.Web.Admin) installed as well?
+      options: ["Yes", "No", "Not sure"]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors from the site's log or the browser console
+      render: text

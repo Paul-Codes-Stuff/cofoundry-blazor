@@ -1,12 +1,10 @@
 # Cofoundry.Web.Admin.Blazor
 
 A Blazor (Interactive Server) port of the AngularJS admin in `Cofoundry.Web.Admin`. It is designed to be
-installed **alongside** the AngularJS admin while modules are migrated one at a time.
+installed **alongside** the AngularJS admin, or instead of it.
 
-> **Status: first slice.** Builds cleanly. The Dashboard, Pages (list, filter, create, details/edit, publish,
-> unpublish, change URL, duplicate, access rules), Directories, Page Templates, Images, Documents, Site Settings, Roles, Users
-> and Custom Entities (phases 1 to 4: every data-model field type)
-> modules and the visual editor have been smoke-tested in `Dev.Sandbox.Blazor`.
+> **Status:** every built-in module of the AngularJS admin is ported, with the visual editor and the Error Logging,
+> YouTube and Vimeo plugins' admin parts. See "Ported so far" and "Known gaps".
 
 ## Installing side-by-side
 
@@ -119,8 +117,8 @@ dotnet new cofoundry-web -n ExampleApp
 3. In `appsettings.json`, add `"AdminBlazor": { "DirectoryName": "admin" }` to the `Cofoundry` section so the
    admin is at `/admin`.
 
-`Program.cs` doesn't change. The Blazor packages aren't on NuGet yet. Either install them from a feed you've packed
-them to (see "Packaging"), at the version you packed, or reference the projects from a clone of this repository, as
+`Program.cs` doesn't change. The Blazor packages aren't on nuget.org. Either install them from this fork's GitHub
+Packages feed (see [the fork's readme](../../.github/README.md#installing)) or one you've packed them to (see "Packaging"), or reference the projects from a clone of this repository, as
 `samples/src/Dev/Dev.Sandbox.Blazor` does with `-p:BlazorAdminOnly=true`. Project references build Cofoundry itself from
 the clone too, so in that case point the template's other Cofoundry references at the clone as well, rather than
 mixing in NuGet packages.

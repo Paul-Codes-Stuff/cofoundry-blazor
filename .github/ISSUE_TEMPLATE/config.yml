@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem with Cofoundry itself
+    url: https://github.com/cofoundry-cms/cofoundry/issues
+    about: Anything that isn't the Blazor admin, including the AngularJS admin, belongs with the Cofoundry project.

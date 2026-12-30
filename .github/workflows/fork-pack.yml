@@ -6,7 +6,7 @@
 # and the plugins' *.Admin.Blazor and *.Admin.Api packages) against the released Cofoundry packages, so they
 # install on a site without upgrading Cofoundry (see "Packaging" in the admin's README). The
 # packages are saved as a run artifact and, optionally, pushed to this repository owner's
-# GitHub Packages feed. Installing from that feed needs a token with read:packages.
+# GitHub Packages feed, from main only, and tagged blazor-v<version>. Installing from that feed needs a token with read:packages.
 ###################################################################################
 name: fork-pack
 
@@ -26,7 +26,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write # to tag the release
   packages: write
 
 jobs:
@@ -35,14 +35,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v5
-    # The Blazor projects are only on blazor-admin-port. From main (the default in "Use workflow from") the
-    # tests would fail on a missing project, so stop early and say why.
-    - name: Check the branch has the Blazor admin
+    # Releases come from main, whose commits have passed the checks. Other branches can pack without pushing.
+    - name: Only publish from main
+      if: inputs.push && github.ref != 'refs/heads/main'
       run: |
-        if [ ! -d src/Cofoundry.Web.Admin.Blazor ]; then
-          echo "::error::$GITHUB_REF_NAME has no Blazor admin projects. Run fork-pack from blazor-admin-port (\"Use workflow from\" on the Actions tab)."
-          exit 1
-        fi
+        echo "::error::Packages are only published from main, not $GITHUB_REF_NAME. Untick \"Push to GitHub Packages\" to pack this branch without publishing."
+        exit 1
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
@@ -56,19 +54,8 @@ jobs:
         RUN_NUMBER: ${{ github.run_number }}
       run: |
         version="${PACKAGE_VERSION:-$COFOUNDRY_VERSION.$RUN_NUMBER}"
-        echo "Packing $version against Cofoundry $COFOUNDRY_VERSION"
-        for project in \
-          src/Cofoundry.Web.Admin.Blazor \
-          src/Cofoundry.Web.Admin.Api \
-          src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Blazor \
-          src/Cofoundry.Plugins/Cofoundry.Plugins.ErrorLogging/Cofoundry.Plugins.ErrorLogging.Admin.Api \
-          src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Blazor \
-          src/Cofoundry.Plugins/Cofoundry.Plugins.YouTube/Cofoundry.Plugins.YouTube.Admin.Api \
-          src/Cofoundry.Plugins/Cofoundry.Plugins.Vimeo/Cofoundry.Plugins.Vimeo.Admin.Blazor
-        do
-          dotnet pack "$project" --configuration Release --output artifacts --nologo \
-            -p:CofoundryPackageVersion="$COFOUNDRY_VERSION" -p:Version="$version"
-        done
+        echo "VERSION=$version" >> "$GITHUB_ENV"
+        bash .github/scripts/fork-pack.sh "$COFOUNDRY_VERSION" "$version"
     - name: Save packages
       uses: actions/upload-artifact@v4
       with:
@@ -80,3 +67,9 @@ jobs:
         FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
         TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: dotnet nuget push "artifacts/*.nupkg" --source "$FEED" --api-key "$TOKEN" --no-symbols --skip-duplicate
+    # Not "v...": upstream's publish workflow runs on those.
+    - name: Tag the release
+      if: inputs.push
+      run: |
+        git tag "blazor-v$VERSION"
+        git push origin "blazor-v$VERSION"

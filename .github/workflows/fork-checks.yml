@@ -1,0 +1,66 @@
+###################################################################################
+# Fork only, not part of upstream Cofoundry: leave this file out of anything sent to
+# cofoundry-cms/cofoundry.
+#
+# The checks every commit must pass before GitHub lets it onto main (a branch rule, which
+# names these jobs: renaming one means updating the rule). Push to a feature/ or fix/ branch,
+# wait for them, then merge a pull request or push the same commit to main.
+#
+# The browser steps (.claude/skills/run-blazor-admin) need a database and a sign-in, so they
+# aren't here: run them before a release.
+###################################################################################
+name: fork-checks
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - 'fix/**'
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  # The Cofoundry release the packages are built for. Change it with the default in fork-pack.yml.
+  COFOUNDRY_VERSION: 0.13.3
+
+jobs:
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - run: dotnet test test/Cofoundry.Web.Admin.Blazor.Tests --configuration Release --nologo
+
+  compatibility:
+    name: Works with the released Cofoundry
+    runs-on: ubuntu-latest
+    steps:
+    # All of the history, which has the commit the release was built from.
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Compare Cofoundry's code with the release and build against its packages
+      shell: bash
+      run: |
+        node .claude/skills/run-blazor-admin/nuget-compat-check.js "$COFOUNDRY_VERSION" | tee compat.log
+        # The script skips the comparison, and still passes, if it can't find the release's commit.
+        grep -q '^\[PASS\] source' compat.log || { echo "::error::Cofoundry's code wasn't compared with the release"; exit 1; }
+
+  pack:
+    name: Packages build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - run: bash .github/scripts/fork-pack.sh "$COFOUNDRY_VERSION" "$COFOUNDRY_VERSION-check.${{ github.run_number }}"

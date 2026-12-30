@@ -1,6 +1,6 @@
 # Cofoundry Blazor admin port
 
-This is a fork of the Cofoundry CMS (.NET). The work on this branch is **porting the admin panel from
+This is a fork of the Cofoundry CMS (.NET). The work here is **porting the admin panel from
 AngularJS (`src/Cofoundry.Web.Admin`) to Blazor**, as a new project `src/Cofoundry.Web.Admin.Blazor`.
 Read `src/Cofoundry.Web.Admin.Blazor/README.md` first: it has the status, what is ported and the known gaps.
 
@@ -247,5 +247,20 @@ Agreed direction:
 
 ## Git
 
-- Work on the `blazor-admin-port` branch. `origin` is the user's fork (`Paul-Codes-Stuff/cofoundry-blazor`);
-  `upstream` is `cofoundry-cms/cofoundry` and is read-only.
+- **`main` is the product and always releasable.** `origin` is the user's fork (`Paul-Codes-Stuff/cofoundry-blazor`); `upstream`
+  is `cofoundry-cms/cofoundry` and is read-only. (Until 2026-12-30 the work was on `blazor-admin-port`.)
+- Work on a `feature/...` or `fix/...` branch and push it. GitHub only lets a commit onto `main` once `fork-checks` has
+  passed on that exact commit, the user's pushes included. Then merge a pull request, or for a small fix push the same
+  commit: `git push origin fix/x:main`. That only works as a fast-forward, so rebase on `main` first if it has moved.
+- `fork-checks` doesn't run the browser steps: run those here before a release.
+- **Releases:** `fork-pack`, run by the user from `main` in the Actions tab with "Push to GitHub Packages" ticked. It tags the commit
+  `blazor-v<version>`. Never use a `v...` tag: upstream's `publish` workflow reacts to those.
+- **`upstream-main`** is an exact copy of upstream's `main`: never commit to it. For a new Cofoundry release:
+  `git fetch upstream`, `git push origin upstream/main:upstream-main`, then merge the release's commit (not anything
+  newer: the compat check compares with the release) into a feature branch, with the version in `fork-checks.yml`,
+  `fork-pack.yml` and the readmes.
+- **Workflows:** upstream's `build`, `publish` and `publish-docs` stay disabled on the fork, and their files unchanged. Ours are `fork-*`.
+- **Contributions:** we only accept changes to the Blazor admin code (`.github/CONTRIBUTING.md`). Upstream's own
+  `CONTRIBUTING.md` says it doesn't take pull requests, so offering it anything starts with the user contacting them. If
+  they agree, use a `contrib/...` branch from `upstream-main` with only the relevant files, none of the fork-only ones
+  (`.github/README.md`, `.github/CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE`, `.github/scripts`, `fork-*.yml`, `CLAUDE.md`, `.claude`).
