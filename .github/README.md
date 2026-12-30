@@ -12,7 +12,7 @@ repository only adds projects to it. For Cofoundry, see [its readme](../README.m
 
 Every built-in module of the AngularJS admin has been ported: pages, directories, page templates, images, documents,
 custom entities, users, roles, settings and the visual editor. So have the admin parts of the Error Logging, YouTube
-and Vimeo plugins. Custom admin modules and other plugins written for the AngularJS admin need their own Blazor
+and Vimeo plugins, and the Hangfire plugin's dashboard has a place in it. Custom admin modules and other plugins written for the AngularJS admin need their own Blazor
 versions. The [known gaps](../src/Cofoundry.Web.Admin.Blazor/README.md#known-gaps) are listed in the admin's readme.
 
 It needs .NET 10 and Cofoundry 0.13.3 or later.
@@ -38,6 +38,7 @@ On Linux and macOS add `--store-password-in-clear-text`, as .NET can't encrypt i
 | `Cofoundry.Web.Admin.Blazor` | The admin panel |
 | `Cofoundry.Web.Admin.Api` | The admin's JSON API without the AngularJS admin, for code that calls it ([readme](../src/Cofoundry.Web.Admin.Api/README.md)) |
 | `Cofoundry.Plugins.ErrorLogging.Admin.Blazor`, `Cofoundry.Plugins.YouTube.Admin.Blazor`, `Cofoundry.Plugins.Vimeo.Admin.Blazor` | The plugins' admin parts |
+| `Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor` | The Hangfire dashboard in the admin, with permissions to view it and to manage jobs ([readme](../src/Cofoundry.Plugins/Cofoundry.Plugins.BackgroundTasks.Hangfire/Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor/README.md)) |
 | `Cofoundry.Plugins.ErrorLogging.Admin.Api`, `Cofoundry.Plugins.YouTube.Admin.Api` | The plugins' API controllers, for use with `Cofoundry.Web.Admin.Api` |
 
 Package versions start with the Cofoundry version they were built for: 0.13.3.11 is for Cofoundry 0.13.3.

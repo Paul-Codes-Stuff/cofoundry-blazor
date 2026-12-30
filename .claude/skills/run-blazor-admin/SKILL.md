@@ -329,7 +329,23 @@ served from the cache), `dotnet build`, and run it on an empty database as in "F
 `setup-test.js` with `ADMIN_ROOT=/admin`, then the `driver.js` steps with `BASE_URL`, after restarting the site
 with `Cofoundry__AdminBlazor__DirectoryName=admin-next` (most steps assume that prefix). Expect
 `page-templates-step.js`'s filter check to fail: the template has one page template, so filtering can't shorten
-the list. On the fork (not upstream), `.github/workflows/fork-pack.yml` packs all seven in GitHub Actions.
+the list. On the fork (not upstream), `.github/workflows/fork-pack.yml` packs all eight in GitHub Actions.
+
+### Hangfire dashboard
+
+`hangfire-test.js` checks the Hangfire package: the dashboard's address, nav and "Back to site" links, sign-in, and that a
+user without the permission is refused, one with Read can look but not run anything (it sends Hangfire's own "Trigger now"
+request, with a valid token), and one with Manage Jobs can. The sandbox doesn't have the plugin, because Hangfire would add its tables to
+that database and start running jobs. Use a packed site as above, with its own empty database, adding
+`Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor` at the packed version, and run it with
+`Cofoundry__Plugins__Hangfire__EnableHangfireDashboard=true` (the dashboard is off by default). After `setup-test.js`:
+
+```bash
+ADMIN_USER=<SETUP_EMAIL> ADMIN_PASS=<SETUP_PASS> MAIL_DIR="$S/site/App_Data/Emails" node .claude/skills/run-blazor-admin/hangfire-test.js http://localhost:5009 admin
+```
+
+Run it with the Blazor admin at `/admin` on its own, and beside `Cofoundry.Web.Admin` at `/admin-next`. `KEEP=1` leaves its
+three users and prints their passwords, to try by hand.
 
 ## Admin API base url collision
 

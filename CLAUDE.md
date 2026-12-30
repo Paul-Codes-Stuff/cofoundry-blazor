@@ -164,7 +164,13 @@ Agreed direction:
   the interactive router's table) would land on them: `CustomEntityRoute` reloads from the server when the segment
   is another route's. A new page with its own first segment is reserved automatically (its `@page` is scanned).
 - The Blazor admin's pipeline branch skips `/{prefix}/api` (`AdminBlazorRoutes.ApiRoute`), where
-  `Cofoundry.Web.Admin.Api` lives by default once the Blazor admin takes the `admin` directory.
+  `Cofoundry.Web.Admin.Api` lives by default once the Blazor admin takes the `admin` directory, and any path a package
+  claims with `IAdminBlazorPathExclusion` (Hangfire's dashboard). The admin doesn't authorize those: the package must.
+- **Nav links to anything but an interactive page need `target="_top"`** (static SSR pages, paths under the admin that something
+  else answers): Blazor's router takes clicks on every link under the base href, and flashes "not found" before reloading.
+  `AdminNav.GetTarget` does it. A category's heading only opens a page of this admin (`AdminBlazorRoutes.IsAdminUrl`).
+- **Hangfire:** the plugin lets any admin user into its dashboard, whatever their role. Never let its address through or link to it
+  without a permission check. Our package replaces its `IHangfireServerInitializer` (Read and Manage Jobs permissions).
 
 ## Status and next steps
 
@@ -184,7 +190,8 @@ Agreed direction:
   `IDataModelFieldComponentRegistration` extension point), and the plugins' Blazor packages:
   `Cofoundry.Plugins.ErrorLogging.Admin.Blazor` (error log list and details) and
   `Cofoundry.Plugins.YouTube.Admin.Blazor` (the `[YouTube]` field and picker) and
-  `Cofoundry.Plugins.Vimeo.Admin.Blazor` (the `[Vimeo]` field and picker), and the visual editor
+  `Cofoundry.Plugins.Vimeo.Admin.Blazor` (the `[Vimeo]` field and picker) and
+  `Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor` (Hangfire's dashboard, tested by `hangfire-test.js`), and the visual editor
   (`Infrastructure/VisualEditor`, `Components/VisualEditor`, `wwwroot/js/visual-editor*.js`; see below).
 - **Builds and runs.** Smoke-tested in `samples/src/Dev/Dev.Sandbox.Blazor` with the `run-blazor-admin` skill (`smoke`
   for Pages, `assets-step.js` for Images/Documents, `settings-step.js` for Site Settings, `image-picker-step.js` for the picker, `roles-users-step.js` for Roles

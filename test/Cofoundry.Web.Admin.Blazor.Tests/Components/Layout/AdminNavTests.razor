@@ -1,0 +1,106 @@
+@using Cofoundry.Domain.CQS
+@using Cofoundry.Web.Admin.Blazor.Components.Layout
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Http
+@inherits BunitContext
+
+@code {
+    private const string Settings = ".category.settings";
+
+    [Fact]
+    public void Links_OnlyLoadFromTheServerWhenNotAnInteractivePage()
+    {
+        var cut = RenderNav(Interactive, Static, Dashboard, AngularJs);
+
+        Assert.Equal([null, "_top", "_top", "_top"], cut.FindAll($"{Settings} .result a").Select(a => a.GetAttribute("target")));
+    }
+
+    [Fact]
+    public void Heading_OpensTheFirstPageInThisAdmin()
+    {
+        var cut = RenderNav(Dashboard, AngularJs, Interactive);
+
+        Assert.Equal("/admin-next/nav-interactive", cut.Find($"{Settings} > a").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Heading_WithNoPageInThisAdmin_OnlyShowsTheModules()
+    {
+        var cut = RenderNav(Dashboard);
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var start = navigation.Uri;
+        Assert.DoesNotContain("selected", cut.Find(Settings).ClassList);
+
+        cut.Find($"{Settings} > a").Click();
+
+        Assert.Contains("selected", cut.Find(Settings).ClassList);
+        Assert.Equal(start, navigation.Uri);
+
+        navigation.NavigateTo("/admin-next/elsewhere");
+        cut.WaitForAssertion(() => Assert.DoesNotContain("selected", cut.Find(Settings).ClassList));
+    }
+
+    private static AdminModule Interactive => Module("TSTINT", "/admin-next/nav-interactive");
+
+    private static AdminModule Static => Module("TSTSSR", "/admin-next/nav-static");
+
+    // Under the admin's directory, but answered by something else.
+    private static AdminModule Dashboard => Module("TSTDSH", "/admin-next/nav-test-dashboard");
+
+    private static AdminModule AngularJs => Module("TSTANG", "/admin/products");
+
+    private static AdminModule Module(string code, string url) => new()
+    {
+        AdminModuleCode = code,
+        Title = code,
+        Url = url,
+        MenuCategory = AdminModuleMenuCategory.Settings
+    };
+
+    private IRenderedComponent<AdminNav> RenderNav(params AdminModule[] modules)
+    {
+        // SetStandardOrdering sorts by title when nothing else differs, so order them explicitly.
+        for (var i = 0; i < modules.Length; i++)
+        {
+            modules[i].SecondaryOrdering = modules.Length - i;
+        }
+
+        Services.AddSingleton<IAdminBlazorExecutor>(new ModulesExecutor(modules));
+        Services.AddSingleton(new AdminBlazorModuleRegistry([new Pages()]));
+
+        return Render<AdminNav>();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        AdminBlazorRoutes.SetExcludedPaths([]);
+        base.Dispose(disposing);
+    }
+
+    public AdminNavTests()
+    {
+        AdminBlazorRoutes.SetExcludedPaths([new PathString("/nav-test-dashboard")]);
+    }
+
+    private sealed class Pages : IAdminBlazorModuleRegistration
+    {
+        public IEnumerable<AdminBlazorModule> GetModules() => [new("TSTINT", typeof(InteractivePage)), new("TSTSSR", typeof(StaticPage))];
+    }
+
+    [Route("/nav-interactive")]
+    private sealed class InteractivePage : ComponentBase;
+
+    [Route("/nav-static")]
+    [ExcludeFromInteractiveRouting]
+    private sealed class StaticPage : ComponentBase;
+
+    private sealed class ModulesExecutor(IReadOnlyCollection<AdminModule> modules) : IAdminBlazorExecutor
+    {
+        public Task<TResult> QueryAsync<TResult>(IQuery<TResult> query) => Task.FromResult((TResult)modules);
+
+        public Task<AdminCommandResult> ExecuteAsync(ICommand command) => throw new NotSupportedException();
+
+        public Task<TResult> WithServicesAsync<TResult>(Func<IServiceProvider, Task<TResult>> action) => throw new NotSupportedException();
+    }
+}

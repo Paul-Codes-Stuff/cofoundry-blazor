@@ -85,18 +85,21 @@ public class AdminBlazorStartupConfigurationTask
     private readonly AdminBlazorSettings _adminBlazorSettings;
     private readonly AdminBlazorModuleRegistry _moduleRegistry;
     private readonly IEnumerable<ICustomEntityDefinition> _customEntityDefinitions;
+    private readonly IEnumerable<IAdminBlazorPathExclusion> _pathExclusions;
 
     public AdminBlazorStartupConfigurationTask(
         AdminSettings adminSettings,
         AdminBlazorSettings adminBlazorSettings,
         AdminBlazorModuleRegistry moduleRegistry,
-        IEnumerable<ICustomEntityDefinition> customEntityDefinitions
+        IEnumerable<ICustomEntityDefinition> customEntityDefinitions,
+        IEnumerable<IAdminBlazorPathExclusion> pathExclusions
         )
     {
         _adminSettings = adminSettings;
         _adminBlazorSettings = adminBlazorSettings;
         _moduleRegistry = moduleRegistry;
         _customEntityDefinitions = customEntityDefinitions;
+        _pathExclusions = pathExclusions;
     }
 
     public int Ordering => (int)StartupTaskOrdering.Early;
@@ -111,16 +114,16 @@ public class AdminBlazorStartupConfigurationTask
     {
         // Before anything reads the routes.
         AdminBlazorRoutes.SetPrefix(_adminBlazorSettings.DirectoryName);
-        AdminBlazorRoutes.SetCustomEntitySlugs(_customEntityDefinitions, GetReservedRouteSegments());
+        var excludedPaths = GetExcludedPaths();
+        AdminBlazorRoutes.SetExcludedPaths(excludedPaths);
+        AdminBlazorRoutes.SetCustomEntitySlugs(_customEntityDefinitions, GetReservedRouteSegments(excludedPaths));
 
         if (_adminSettings.Disabled)
         {
             return;
         }
 
-        // "{Root}/api" is left to the main pipeline, for Cofoundry.Web.Admin.Api (Cofoundry:AdminApi:BaseUrl),
-        // e.g. the Blazor admin at "admin" and the API at its default "admin/api". No admin page uses it.
-        app.MapWhen(IsAdminRequest, admin =>
+        app.MapWhen(context => AdminBlazorRoutes.IsAdminPath(context.Request.Path, excludedPaths), admin =>
         {
             // Blazor loads JS initializers relative to the base href, but they're served from the site's root. The
             // .NET 11 SDK adds one to Debug builds (Hot Reload), and a missing one stops Blazor from starting.
@@ -206,7 +209,7 @@ public class AdminBlazorStartupConfigurationTask
     /// The first segments of the admin's routes, which a custom entity's url can't use: every page's (those
     /// starting with a literal), and the endpoints' that aren't pages.
     /// </summary>
-    private IEnumerable<string> GetReservedRouteSegments()
+    private IEnumerable<string> GetReservedRouteSegments(IEnumerable<PathString> excludedPaths)
     {
         var pageSegments = _moduleRegistry.AdditionalAssemblies
             .Prepend(typeof(App).Assembly)
@@ -216,14 +219,24 @@ public class AdminBlazorStartupConfigurationTask
             .Select(r => r.Template.Trim('/').Split('/')[0])
             .Where(s => s.Length > 0 && !s.StartsWith('{'));
 
-        return pageSegments.Concat([AdminBlazorRoutes.ApiRoute.Trim('/'), BlazorPath.Trim('/')]);
+        return pageSegments
+            .Append(BlazorPath.Trim('/'))
+            .Concat(excludedPaths.Select(p => p.Value!.Trim('/').Split('/')[0]));
     }
 
-    private static bool IsAdminRequest(HttpContext context)
+    /// <summary>
+    /// Paths under the admin's root that are left to the main pipeline: "{Root}/api" for Cofoundry.Web.Admin.Api
+    /// (Cofoundry:AdminApi:BaseUrl), e.g. the Blazor admin at "admin" and the API at its default "admin/api", and
+    /// any that packages have claimed. No admin page uses them.
+    /// </summary>
+    private PathString[] GetExcludedPaths()
     {
-        var path = context.Request.Path;
-
-        return path.StartsWithSegments(AdminBlazorRoutes.Root, StringComparison.OrdinalIgnoreCase, out var remaining)
-            && !remaining.StartsWithSegments(AdminBlazorRoutes.ApiRoute, StringComparison.OrdinalIgnoreCase);
+        return _pathExclusions
+            .SelectMany(e => e.GetPaths())
+            .Prepend(AdminBlazorRoutes.ApiRoute)
+            .Select(p => p.Trim('/'))
+            .Where(p => p.Length > 0)
+            .Select(p => new PathString("/" + p))
+            .ToArray();
     }
 }

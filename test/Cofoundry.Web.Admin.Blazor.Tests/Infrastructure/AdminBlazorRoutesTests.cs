@@ -61,4 +61,19 @@ public class AdminBlazorRoutesTests
     {
         Assert.False(AdminBlazorRoutes.TryGetSiteAssetPath(path, out _));
     }
+
+    [Theory]
+    [InlineData("/admin-next", true)]
+    [InlineData("/Admin-Next/pages", true)]
+    [InlineData("/admin-next/hangfires", true)]
+    [InlineData("/admin-next/pages/hangfire", true)]
+    [InlineData("/admin-next/api/pages", false)]
+    [InlineData("/admin-next/hangfire", false)]
+    [InlineData("/admin-next/Hangfire/jobs/enqueued", false)]
+    [InlineData("/admin/pages", false)]
+    [InlineData("/", false)]
+    public void IsAdminPath_LeavesOutExcludedPaths(string path, bool expected)
+    {
+        Assert.Equal(expected, AdminBlazorRoutes.IsAdminPath(path, ["/api", "/hangfire"]));
+    }
 }

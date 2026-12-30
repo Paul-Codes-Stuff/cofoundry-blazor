@@ -415,6 +415,10 @@ assembly scanning, so an extension only needs to be referenced by the site.
   `ILogger`. They happen in a circuit, not a request, so request middleware never sees them. The Error Logging
   plugin's Blazor package uses this to add them to its log. Handlers are resolved from the circuit's scope;
   query through `IAdminBlazorExecutor`, and an exception a handler throws is logged and otherwise ignored.
+* **Paths something else answers:** the admin answers everything under its own directory except `/api`. A package with
+  middleware or endpoints of its own there (like Hangfire's dashboard) implements `IAdminBlazorPathExclusion` with the
+  paths to leave alone. The admin doesn't authorize those requests, so whatever answers them must check the user. For a
+  nav link, add an `IAdminModuleRegistration` with the full url.
 * **Static files:** a Razor class library's `wwwroot` is served at `_content/<AssemblyName>/`.
 * **Razor namespaces:** a project whose folders include `Cofoundry` (e.g. a site's `Cofoundry/Admin/...`) gets
   component namespaces like `MySite.Cofoundry.Admin`, which hide the real `Cofoundry` namespaces. Use
@@ -456,6 +460,12 @@ endpoints once the AngularJS admin is gone.
   to the site's domain still resolve. The 403/404/other error messages are the AngularJS ones, and html is
   stripped from the description as before. Same title/description display fix and missing id-only mode as
   YouTube.
+* **Hangfire** (`Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor`, see
+  [its readme](../Cofoundry.Plugins/Cofoundry.Plugins.BackgroundTasks.Hangfire/Cofoundry.Plugins.BackgroundTasks.Hangfire.Admin.Blazor/README.md)):
+  Hangfire's own dashboard, under the Blazor admin's directory. The plugin has no AngularJS admin package: it maps the
+  dashboard itself, under the AngularJS admin's directory, for any admin user. This replaces that part of it
+  (`IHangfireServerInitializer`) and adds a nav link and two permissions, to view the dashboard and to manage jobs.
+  Without this package, a site with the Blazor admin at `/admin` can't open the dashboard.
 
 ## Known gaps
 
